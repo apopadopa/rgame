@@ -6,27 +6,32 @@
   <title>Deep Reality RP</title>
   <style>
     :root {
-      --bg: #0b0d13;
-      --surface: #121520;
-      --surface-2: #191e2d;
-      --surface-3: #21283c;
-      --border: #252c40;
-      --text: #e9ecf3;
-      --text-soft: #b9c2d6;
-      --muted: #7b849e;
-      --accent: #6d7cff;
-      --accent-soft: rgba(109, 124, 255, 0.14);
-      --accent-hover: #8391ff;
-      --hud-bg: rgba(56, 139, 253, 0.08);
-      --hud-border: rgba(56, 139, 253, 0.30);
-      --hud-accent: #7cbaff;
-      --user-bg: #1b2235;
-      --ai-bg: #121622;
+      --bg: #090b10;
+      --surface: #11141e;
+      --surface-2: #181d2b;
+      --surface-3: #20273b;
+      --border: #242b3f;
+      --text: #e6eaf2;
+      --text-soft: #b6bfd4;
+      --muted: #78829c;
+      --accent: #7382ff;
+      --accent-soft: rgba(115, 130, 255, 0.14);
+      --accent-hover: #8a97ff;
+      --hud-bg: rgba(56, 139, 253, 0.07);
+      --hud-border: rgba(56, 139, 253, 0.28);
+      --hud-accent: #7fc0ff;
+      --user-bg: #192033;
+      --ai-bg: #111520;
       --ok: #3fb950;
-      --warn: #d29922;
+      --warn: #e0a63b;
       --danger: #f06565;
-      --radius: 13px;
-      --prose-size: 15px;
+      --radius: 14px;
+      --prose-size: 15.5px;
+      --prose-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    body.font-serif {
+      --prose-font: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, Cambria, serif;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -58,7 +63,7 @@
       position: fixed;
       top: 58px;
       right: 16px;
-      z-index: 100;
+      z-index: 120;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -71,11 +76,11 @@
       padding: 9px 14px;
       border-radius: 10px;
       font-size: 12.5px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
       animation: slideIn 0.2s ease;
-      max-width: 310px;
+      max-width: 320px;
     }
-    .toast.ok { border-color: rgba(63, 185, 80, 0.5); }
+    .toast.ok { border-color: rgba(63, 185, 80, 0.55); }
     .toast.err { border-color: rgba(240, 101, 101, 0.6); color: #ffb3b3; }
     @keyframes slideIn {
       from { opacity: 0; transform: translateY(-8px); }
@@ -87,22 +92,26 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.6);
+      background: rgba(0, 0, 0, 0.62);
       backdrop-filter: blur(2px);
       z-index: 30;
     }
     .sidebar-overlay.open { display: block; }
 
     .sidebar {
-      width: 365px;
-      min-width: 310px;
+      width: 375px;
+      min-width: 320px;
       background: var(--surface);
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       height: 100%;
       z-index: 40;
-      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), margin-left 0.22s ease;
+    }
+
+    body.sidebar-collapsed .sidebar {
+      margin-left: -375px;
     }
 
     .sidebar-top {
@@ -168,8 +177,10 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
     }
     .hint { font-size: 11px; color: var(--muted); line-height: 1.45; }
+    .hint b { color: var(--text-soft); }
 
     input[type="text"], input[type="password"], input[type="number"], select, textarea {
       width: 100%;
@@ -218,7 +229,6 @@
       line-height: 1;
       opacity: 0.75;
     }
-    .tag button:hover { opacity: 1; }
 
     .btn {
       background: var(--surface-2);
@@ -242,14 +252,14 @@
     .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
     .btn-danger { color: #ff8e8e; }
     .btn-danger:hover:not(:disabled) { border-color: var(--danger); background: rgba(240, 101, 101, 0.12); }
-    .btn-sm { padding: 5px 9px; font-size: 12px; min-height: 30px; }
-    .btn-xs { padding: 3px 7px; font-size: 11px; min-height: 24px; border-radius: 7px; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; min-height: 31px; }
+    .btn-xs { padding: 3px 8px; font-size: 11px; min-height: 25px; border-radius: 7px; }
 
     .card {
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px;
+      border-radius: 11px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 9px;
@@ -263,23 +273,17 @@
       gap: 6px;
     }
 
-    /* Мульти-ключи */
-    .key-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
     }
-    .key-row {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .key-row input {
-      padding: 7px 9px;
-      font-size: 12.5px;
-      flex: 1;
-      min-width: 0;
-    }
+
+    /* Мульти-ключи и бейджи здоровья */
+    .key-list { display: flex; flex-direction: column; gap: 7px; }
+    .key-item { display: flex; flex-direction: column; gap: 3px; }
+    .key-row { display: flex; align-items: center; gap: 5px; }
+    .key-row input { padding: 7px 9px; font-size: 12.5px; flex: 1; min-width: 0; }
     .key-idx-btn {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -291,7 +295,6 @@
       border-radius: 8px;
       cursor: pointer;
       flex-shrink: 0;
-      transition: 0.15s;
     }
     .key-idx-btn.active {
       background: rgba(63, 185, 80, 0.15);
@@ -314,6 +317,18 @@
     }
     .key-mini-btn:hover { color: var(--text); border-color: var(--accent); }
     .key-mini-btn.del:hover { color: #ff8e8e; border-color: var(--danger); }
+
+    .key-health-line {
+      font-size: 11px;
+      padding-left: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+    }
+    .st-ok { color: var(--ok); }
+    .st-cool { color: var(--warn); }
+    .st-bad { color: var(--danger); }
 
     .chip-row { display: flex; flex-wrap: wrap; gap: 5px; }
     .chip {
@@ -348,10 +363,7 @@
       justify-content: space-between;
       gap: 8px;
     }
-    .session-item.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
+    .session-item.active { border-color: var(--accent); background: var(--accent-soft); }
     .session-title {
       font-size: 13px;
       font-weight: 600;
@@ -368,14 +380,17 @@
       flex-direction: column;
       height: 100%;
       min-width: 0;
-      background: radial-gradient(circle at top center, rgba(109, 124, 255, 0.05), transparent 45%), var(--bg);
+      background:
+        radial-gradient(circle at 50% -10%, rgba(115, 130, 255, 0.08), transparent 45%),
+        radial-gradient(circle at 85% 90%, rgba(56, 139, 253, 0.04), transparent 40%),
+        var(--bg);
     }
 
     .topbar {
       padding: 9px 14px;
       border-bottom: 1px solid var(--border);
-      background: rgba(18, 21, 32, 0.92);
-      backdrop-filter: blur(8px);
+      background: rgba(17, 20, 30, 0.88);
+      backdrop-filter: blur(10px);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -388,7 +403,6 @@
       gap: 9px;
       min-width: 0;
     }
-    .menu-btn { display: none; }
     .game-heading {
       font-weight: 700;
       font-size: 14.5px;
@@ -400,14 +414,15 @@
       font-size: 11px;
       color: var(--muted);
       background: var(--surface-2);
-      padding: 2px 7px;
+      border: 1px solid var(--border);
+      padding: 2px 8px;
       border-radius: 10px;
       flex-shrink: 0;
     }
     .topbar-right {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       flex-shrink: 0;
     }
     .api-pill {
@@ -426,20 +441,21 @@
       font-size: 12px;
       font-weight: 600;
       width: auto;
-      max-width: 145px;
+      max-width: 140px;
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
-    .dot.ok { background: var(--ok); box-shadow: 0 0 6px rgba(63, 185, 80, 0.5); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex-shrink: 0; cursor: pointer; }
+    .dot.ok { background: var(--ok); box-shadow: 0 0 6px rgba(63, 185, 80, 0.55); }
+    .dot.cool { background: var(--warn); box-shadow: 0 0 6px rgba(224, 166, 59, 0.55); }
     .dot.err { background: var(--danger); }
 
-    /* ====== ЧАТ И СТАРТ ====== */
+    /* ====== ЧАТ И ХУДОЖЕСТВЕННАЯ ВЁРСТКА ====== */
     .chat-scroll {
       flex: 1;
       overflow-y: auto;
-      padding: 18px 16px 26px;
+      padding: 20px 16px 28px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 18px;
       scroll-behavior: smooth;
     }
 
@@ -447,35 +463,24 @@
       max-width: 680px;
       width: 100%;
       margin: auto;
-      background: linear-gradient(180deg, rgba(109, 124, 255, 0.06), transparent 120px), var(--surface);
+      background: linear-gradient(180deg, rgba(115, 130, 255, 0.08), transparent 140px), var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 22px;
       display: flex;
       flex-direction: column;
       gap: 14px;
+      box-shadow: 0 12px 36px rgba(0,0,0,0.3);
     }
-    .start-card h2 {
-      margin: 0;
-      font-size: 17px;
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .start-card p {
-      margin: 0;
-      font-size: 13.5px;
-      line-height: 1.6;
-      color: var(--text-soft);
-    }
+    .start-card h2 { margin: 0; font-size: 17px; color: var(--text); }
+    .start-card p { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--text-soft); }
     .start-checklist {
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 11px 13px;
       font-size: 12.5px;
-      line-height: 1.6;
+      line-height: 1.65;
       color: var(--muted);
     }
     .start-checklist b { color: var(--text-soft); }
@@ -483,10 +488,10 @@
 
     .msg {
       width: 100%;
-      max-width: 760px;
+      max-width: 780px;
       margin: 0 auto;
       border-radius: var(--radius);
-      padding: 14px 16px;
+      padding: 15px 18px;
       border: 1px solid var(--border);
       animation: fadeIn 0.2s ease;
     }
@@ -494,21 +499,28 @@
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .msg.user { background: var(--user-bg); border-color: #2b3552; }
-    .msg.assistant { background: var(--ai-bg); }
+    .msg.user {
+      background: linear-gradient(135deg, #1b2236, #161c2c);
+      border-color: #2d3859;
+    }
+    .msg.assistant {
+      background: var(--ai-bg);
+      border-color: var(--border);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
+    }
     .msg.system-note {
-      background: rgba(210, 153, 34, 0.08);
-      border-color: rgba(210, 153, 34, 0.3);
-      color: #ebc66d;
+      background: rgba(224, 166, 59, 0.08);
+      border-color: rgba(224, 166, 59, 0.3);
+      color: #f0ca75;
       font-size: 12.5px;
-      padding: 9px 13px;
+      padding: 9px 14px;
     }
 
     .msg-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
       font-size: 11.5px;
       color: var(--muted);
     }
@@ -517,7 +529,7 @@
       color: var(--text-soft);
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       flex-wrap: wrap;
     }
     .model-tag {
@@ -525,10 +537,11 @@
       font-size: 10.5px;
       color: var(--muted);
       background: var(--surface-2);
-      padding: 1px 6px;
-      border-radius: 6px;
+      border: 1px solid var(--border);
+      padding: 1px 7px;
+      border-radius: 8px;
     }
-    .msg-tools { display: flex; gap: 3px; opacity: 0.72; }
+    .msg-tools { display: flex; gap: 3px; opacity: 0.65; transition: opacity 0.15s; }
     .msg:hover .msg-tools { opacity: 1; }
     .icon-btn {
       background: transparent;
@@ -541,37 +554,69 @@
     }
     .icon-btn:hover { background: var(--surface-2); color: var(--text); }
 
+    /* Литературное оформление текста */
     .msg-body {
+      font-family: var(--prose-font);
       font-size: var(--prose-size);
-      line-height: 1.7;
+      line-height: 1.75;
       color: var(--text);
       word-wrap: break-word;
     }
-    .msg-body p { margin: 0 0 11px 0; }
-    .msg-body p:last-child { margin-bottom: 0; }
-    .msg-body em { color: #b8c7eb; font-style: italic; }
-    .msg-body strong { color: #ffffff; font-weight: 600; }
-    .msg-body code {
-      background: #080a0f;
-      padding: 2px 5px;
-      border-radius: 5px;
-      font-size: 13px;
+    .msg-body p {
+      margin: 0 0 12px 0;
     }
-    .msg-body blockquote {
-      margin: 8px 0;
-      padding: 6px 12px;
-      border-left: 3px solid var(--border);
-      color: var(--text-soft);
-      background: rgba(255,255,255,0.02);
+    .msg-body p:last-child { margin-bottom: 0; }
+
+    /* Выделение диалогов (строки начинающиеся с тире) */
+    .msg-body p.dialogue-line {
+      color: #ffffff;
+      border-left: 2px solid rgba(115, 130, 255, 0.45);
+      padding-left: 11px;
+      margin-left: 2px;
+    }
+
+    /* Мысли героя (*...*) */
+    .msg-body em {
+      color: #a9bdf7;
+      font-style: italic;
+    }
+
+    /* Яркие акценты и звуки (**...**) */
+    .msg-body strong {
+      color: #f6ddb0;
+      font-weight: 600;
+    }
+
+    .msg-body code {
+      background: #07090e;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.88em;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #9cdcfe;
+    }
+
+    /* Врезки / Записки / СМС (> ...) */
+    .msg-body blockquote.note-quote {
+      margin: 10px 0 12px;
+      padding: 9px 14px;
+      border-left: 3px solid var(--accent);
+      background: rgba(115, 130, 255, 0.06);
+      border-radius: 0 9px 9px 0;
+      color: #d7e0f7;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 0.93em;
+      line-height: 1.55;
     }
 
     /* HUD карточка (> [!NOTE]) */
     .hud-card {
       background: var(--hud-bg);
       border: 1px solid var(--hud-border);
-      border-radius: 10px;
-      margin: 2px 0 14px 0;
+      border-radius: 11px;
+      margin: 0 0 14px 0;
       overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     .hud-card-head {
       padding: 7px 12px;
@@ -585,33 +630,44 @@
       cursor: pointer;
       user-select: none;
     }
+    .hud-card-summary {
+      font-weight: 500;
+      color: var(--text-soft);
+      font-size: 11px;
+      margin-left: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
     .hud-card-body {
-      padding: 8px 12px;
+      padding: 9px 12px;
       font-size: 12.6px;
       line-height: 1.52;
       color: #d7e5ff;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
     }
     .hud-row {
-      border-bottom: 1px solid rgba(124, 186, 255, 0.08);
-      padding-bottom: 3px;
+      border-bottom: 1px solid rgba(124, 186, 255, 0.09);
+      padding-bottom: 4px;
     }
+    .hud-row strong { color: #ffffff !important; }
     .hud-row:last-child { border-bottom: none; padding-bottom: 0; }
     .hud-card.collapsed .hud-card-body { display: none; }
     .hud-card.collapsed .hud-toggle { transform: rotate(-90deg); }
-    .hud-toggle { transition: transform 0.15s; display: inline-block; }
+    .hud-toggle { transition: transform 0.15s; display: inline-block; flex-shrink: 0; }
 
     /* Пузырь "Модель думает..." */
     .thinking-msg {
       width: 100%;
-      max-width: 760px;
+      max-width: 780px;
       margin: 0 auto;
       padding: 13px 16px;
       border-radius: var(--radius);
       background: var(--ai-bg);
-      border: 1px solid rgba(109, 124, 255, 0.35);
+      border: 1px solid rgba(115, 130, 255, 0.4);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -648,7 +704,7 @@
       display: none;
     }
     .choices-wrap.visible { display: block; }
-    .choices-inner { max-width: 760px; margin: 0 auto; }
+    .choices-inner { max-width: 780px; margin: 0 auto; }
     .choices-head {
       display: flex;
       justify-content: space-between;
@@ -691,7 +747,7 @@
       padding: 10px 14px max(12px, env(safe-area-inset-bottom));
     }
     .composer-inner {
-      max-width: 760px;
+      max-width: 780px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -720,21 +776,74 @@
     }
     .composer-left-tools { display: flex; gap: 6px; align-items: center; }
 
+    /* ====== МОДАЛЬНОЕ ОКНО НАСТРОЕК И МОНИТОРА КЛЮЧЕЙ ====== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 80;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 88dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .modal-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+    .modal-body {
+      padding: 15px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .monitor-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 12.5px;
+    }
+
     @media (max-width: 860px) {
       .sidebar {
         position: fixed;
         left: 0; top: 0; bottom: 0;
-        width: 88vw;
-        max-width: 365px;
+        width: 89vw;
+        max-width: 375px;
         transform: translateX(-100%);
+        margin-left: 0 !important;
       }
       .sidebar.open { transform: translateX(0); }
-      .menu-btn { display: inline-flex; }
       .chat-scroll { padding: 12px 10px 20px; }
       .msg { padding: 12px 13px; }
       .choices-grid { grid-template-columns: 1fr; }
       .msg-tools { opacity: 1; }
-      .api-pill select { max-width: 105px; }
+      .api-pill select { max-width: 92px; }
       .turn-badge { display: none; }
     }
   </style>
@@ -749,7 +858,7 @@
   <aside class="sidebar" id="sidebar">
     <div class="sidebar-top">
       <div class="logo">📖 Deep Reality <span class="logo-badge">RP</span></div>
-      <button class="btn btn-sm menu-btn" onclick="toggleSidebar(false)">✕</button>
+      <button class="btn btn-sm" onclick="toggleSidebar(false)" title="Скрыть панель">✕</button>
     </div>
 
     <div class="nav-tabs">
@@ -803,13 +912,13 @@
 
         <div class="field-group">
           <div class="field-label">🗂 Закреплённое досье и память мира</div>
-          <textarea id="inp-dossier" rows="5" placeholder="Сюда можно вписать ключевые факты, отношения с NPC или вещи, чтобы ИИ никогда не забывал их даже через 100 ходов..." oninput="saveCurrentSessionFields()"></textarea>
+          <textarea id="inp-dossier" rows="5" placeholder="Сюда можно вписать ключевые факты, отношения с NPC или вещи, чтобы ИИ не забывал их..." oninput="saveCurrentSessionFields()"></textarea>
         </div>
       </div>
 
       <!-- ВКЛАДКА 2: МАСТЕР-ПРОМТ -->
       <div class="tab-pane" id="tab-prompt">
-        <div class="hint">Твой встроенный Deep Reality Engine. Можешь свободно редактировать любые правила.</div>
+        <div class="hint">В твой Deep Reality Engine уже добавлены правила красивой вёрстки (мысли курсивом, диалоги с тире, акценты, записки-врезки).</div>
         <div class="field-group">
           <div class="field-label">
             <span>System Prompt</span>
@@ -821,8 +930,65 @@
 
       <!-- ВКЛАДКА 3: МОДЕЛЬ И МУЛЬТИ-КЛЮЧИ -->
       <div class="tab-pane" id="tab-model">
+        <!-- БЫСТРЫЕ ПРЕСЕТЫ -->
         <div class="card">
-          <div class="card-title">🎛 Поведение и Читаемость</div>
+          <div class="card-title">⚡ Быстрые профили под режим игры</div>
+          <div class="preset-grid">
+            <button class="btn btn-sm" onclick="applyPreset('hydrogen')">✨ Gemini 4 Hydrogen<br><small style="font-weight:400;opacity:0.75">Вся память сессии</small></button>
+            <button class="btn btn-sm" onclick="applyPreset('fast')">🚀 Groq / OpenRouter<br><small style="font-weight:400;opacity:0.75">Экономный (24 хода)</small></button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>🧠 Память и Поведение модели</span>
+            <span id="ctx-meter" style="font-size:11px; color:var(--hud-accent); font-weight:600;"></span>
+          </div>
+
+          <label class="switch-row">
+            <span>Помнить <b>всю историю целиком</b> (100% ходов)</span>
+            <input type="checkbox" id="chk-full-history" onchange="saveModelSettings()" />
+          </label>
+          <div class="hint">Для <b>Gemini 4 Hydrogen</b> смело включай — у неё память на <b>1 млн токенов</b> (влезет целая книга из сотен ходов). Если играешь через Groq, лучше выключи и оставь 20–26 ходов.</div>
+
+          <div class="field-group" id="ctx-limit-box">
+            <div class="field-label">Лимит ходов в памяти (если «вся история» выключена)</div>
+            <input type="number" id="inp-context" min="4" max="300" step="2" onchange="saveModelSettings()" />
+          </div>
+
+          <div class="field-group">
+            <div class="field-label"><span>Gemini Thinking Level</span></div>
+            <select id="sel-gemini-thinking" onchange="saveModelSettings()">
+              <option value="medium">medium — лучший баланс для длинного RP (реком.)</option>
+              <option value="low">low — быстро, минимум траты лимита токенов</option>
+              <option value="high">high — сложные интриги (нужно 6144+ токенов)</option>
+              <option value="xhigh">xhigh — максимум глубины для Gemini 4 Hydrogen</option>
+              <option value="default">По умолчанию модели</option>
+            </select>
+            <div class="hint">Для длинной сессии на Hydrogen идеален <b>medium</b>: ИИ хорошо держит логику дат/исключений и не сжигает весь лимит на размышления.</div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label">Макс. токенов ответа</div>
+            <input type="number" id="inp-maxtokens" min="512" max="16384" step="512" onchange="saveModelSettings()" />
+            <div class="hint">Для Hydrogen ставь <b>4096–6144</b> (мысли и художественный текст делят этот лимит).</div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label"><span>Живость текста (Temperature)</span><span id="val-temp">0.85</span></div>
+            <input type="range" id="rng-temp" min="0" max="1.4" step="0.05" oninput="updateRangeLabels(); saveModelSettings()" />
+            <div class="hint"><b>0.80–0.90</b> — живая литература без бреда.</div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label"><span>Разнообразие (Top-P)</span><span id="val-topp">0.95</span></div>
+            <input type="range" id="rng-topp" min="0.1" max="1" step="0.05" oninput="updateRangeLabels(); saveModelSettings()" />
+          </div>
+
+          <div class="field-group">
+            <div class="field-label"><span>Против повторов (Presence Penalty)</span><span id="val-penalty">0.15</span></div>
+            <input type="range" id="rng-penalty" min="0" max="1" step="0.05" oninput="updateRangeLabels(); saveModelSettings()" />
+          </div>
 
           <label class="switch-row">
             <span>Авто-переключение ключей и API при лимите</span>
@@ -833,51 +999,12 @@
             <span>Отдельные 4 варианта хода (исчезают)</span>
             <input type="checkbox" id="chk-auto-choices" onchange="saveModelSettings()" />
           </label>
-
-          <div class="field-group">
-            <div class="field-label"><span>Размер текста в чате</span><span id="val-fontsize">15px</span></div>
-            <input type="range" id="rng-fontsize" min="13" max="19" step="1" oninput="updateRangeLabels(); saveModelSettings()" />
-          </div>
-
-          <div class="field-group">
-            <div class="field-label"><span>Креативность (Temperature)</span><span id="val-temp">0.85</span></div>
-            <input type="range" id="rng-temp" min="0" max="1.4" step="0.05" oninput="updateRangeLabels(); saveModelSettings()" />
-          </div>
-
-          <div class="field-group">
-            <div class="field-label"><span>Разнообразие (Top-P)</span><span id="val-topp">0.95</span></div>
-            <input type="range" id="rng-topp" min="0.1" max="1" step="0.05" oninput="updateRangeLabels(); saveModelSettings()" />
-          </div>
-
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <div class="field-group">
-              <div class="field-label">Макс. токенов</div>
-              <input type="number" id="inp-maxtokens" min="512" max="16384" step="256" onchange="saveModelSettings()" />
-            </div>
-            <div class="field-group">
-              <div class="field-label">Ходов в памяти</div>
-              <input type="number" id="inp-context" min="4" max="200" step="2" onchange="saveModelSettings()" />
-            </div>
-          </div>
-
-          <div class="field-group">
-            <div class="field-label"><span>Gemini Thinking Level</span></div>
-            <select id="sel-gemini-thinking" onchange="saveModelSettings()">
-              <option value="low">low — быстро, минимум траты токенов</option>
-              <option value="medium">medium — баланс глубины и скорости (реком.)</option>
-              <option value="high">high — глубокий анализ (требует 4096+ токенов)</option>
-              <option value="xhigh">xhigh — максимум для Gemini 4 Hydrogen</option>
-              <option value="default">По умолчанию модели (не передавать)</option>
-            </select>
-          </div>
-
-          <div class="field-group">
-            <div class="field-label"><span>Штраф за повторы (Presence Penalty)</span><span id="val-penalty">0.15</span></div>
-            <input type="range" id="rng-penalty" min="0" max="1" step="0.05" oninput="updateRangeLabels(); saveModelSettings()" />
-          </div>
         </div>
 
-        <div class="hint">Совет: можно добавить сколько угодно ключей через кнопку <b>«+ Ключ»</b> (или просто вставить в поле список ключей с новой строки). При лимите сайт сам переключит ключ на следующий!</div>
+        <div style="display:flex; gap:7px;">
+          <button class="btn btn-sm btn-primary" style="flex:1;" onclick="pingAllKeys()">🩺 Проверить все ключи</button>
+          <button class="btn btn-sm" onclick="clearAllCooldowns()">↺ Сбросить откаты</button>
+        </div>
 
         <!-- GEMINI -->
         <div class="card">
@@ -903,10 +1030,10 @@
           <div class="key-list" id="keys-openrouter"></div>
           <input type="text" id="model-openrouter" placeholder="Модель" oninput="saveProviderModels()" />
           <div class="chip-row">
-            <span class="chip" onclick="pickModel('openrouter','nvidia/nemotron-3-ultra-550b-a55b:free')">nemotron-3-ultra-550b (топ)</span>
+            <span class="chip" onclick="pickModel('openrouter','nvidia/nemotron-3-ultra-550b-a55b:free')">nemotron-3-ultra-550b</span>
             <span class="chip" onclick="pickModel('openrouter','dots-studio/dots-3-note-preview:free')">dots-3-note (280B)</span>
             <span class="chip" onclick="pickModel('openrouter','google/gemma-4-31b-it:free')">gemma-4-31b:free</span>
-            <span class="chip" onclick="pickModel('openrouter','nvidia/nemotron-3.5-super-vl:free')">nemotron-3.5-super:free</span>
+            <span class="chip" onclick="pickModel('openrouter','nvidia/nemotron-3.5-super-vl:free')">nemotron-3.5-super</span>
             <span class="chip" onclick="pickModel('openrouter','openrouter/free')">openrouter/free</span>
           </div>
         </div>
@@ -943,7 +1070,6 @@
         <button class="btn btn-primary" onclick="createNewSession()">+ Новая история</button>
         <div id="session-list" style="display:flex; flex-direction:column; gap:7px;"></div>
 
-        <!-- ОБЛАЧНОЕ СОХРАНЕНИЕ (GITHUB GIST) -->
         <div class="card" style="margin-top:4px;">
           <div class="card-title">
             <span>☁️ Облако (Приватный GitHub Gist)</span>
@@ -989,7 +1115,7 @@
   <main class="main">
     <header class="topbar">
       <div class="topbar-left">
-        <button class="btn btn-sm menu-btn" onclick="toggleSidebar(true)">☰</button>
+        <button class="btn btn-sm" onclick="toggleSidebar()" title="Показать/скрыть левую панель">☰</button>
         <div class="game-heading" id="topbar-title">Новая история</div>
         <span class="turn-badge" id="turn-badge">Старт</span>
       </div>
@@ -997,7 +1123,7 @@
       <div class="topbar-right">
         <button class="btn btn-sm" id="btn-quick-cloud" onclick="quickCloudSync()" title="Сохранить в облако">☁️</button>
         <div class="api-pill">
-          <span class="dot" id="api-dot"></span>
+          <span class="dot" id="api-dot" onclick="openQuickModal()" title="Нажать для статуса ключей"></span>
           <select id="quick-provider" onchange="changeActiveProvider(this.value)">
             <option value="gemini">Gemini</option>
             <option value="openrouter">OpenRouter</option>
@@ -1005,7 +1131,7 @@
             <option value="custom">Свой API</option>
           </select>
         </div>
-        <button class="btn btn-sm" onclick="openSidebarTab('model')" title="Настройки модели и ключей">⚙️</button>
+        <button class="btn btn-sm" onclick="openQuickModal()" title="Визуал и монитор ключей">⚙️</button>
       </div>
     </header>
 
@@ -1045,6 +1171,53 @@
 
 </div>
 
+<!-- БЫСТРОЕ МОДАЛЬНОЕ ОКНО: ВИЗУАЛ И МОНИТОР КЛЮЧЕЙ (кнопка ⚙️) -->
+<div class="modal-backdrop" id="quick-modal" onclick="if(event.target===this)closeQuickModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <span>⚙️ Визуал, Память и Статус API-ключей</span>
+      <button class="btn btn-sm" onclick="closeQuickModal()">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- ВИЗУАЛ И ЧТЕНИЕ -->
+      <div class="card">
+        <div class="card-title">🎨 Вид текста и Чтение</div>
+        <div class="field-group">
+          <div class="field-label">Шрифт истории</div>
+          <select id="sel-font-style" onchange="saveVisualSettings()">
+            <option value="sans">Современный (Без засечек — чёткий)</option>
+            <option value="serif">Книжный (С засечками — как роман)</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <div class="field-label"><span>Размер текста</span><span id="val-fontsize">15.5px</span></div>
+          <input type="range" id="rng-fontsize" min="13" max="20" step="0.5" oninput="updateRangeLabels(); saveVisualSettings()" />
+        </div>
+        <label class="switch-row">
+          <span>Сворачивать старые HUD (развёрнут только последний)</span>
+          <input type="checkbox" id="chk-collapse-hud" onchange="saveVisualSettings()" />
+        </label>
+      </div>
+
+      <!-- МОНИТОР КЛЮЧЕЙ -->
+      <div class="card">
+        <div class="card-title">
+          <span>🩺 Состояние ключей и Откаты</span>
+          <button class="btn btn-xs btn-primary" id="btn-ping-all" onclick="pingAllKeys()">Проверить все</button>
+        </div>
+        <div class="hint">Если ключ попал в лимит (429), здесь идёт живой отсчёт секунд до его разблокировки.</div>
+        <div id="key-monitor-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-sm" style="flex:1;" onclick="clearAllCooldowns()">↺ Сбросить таймеры отката</button>
+          <button class="btn btn-sm" style="flex:1;" onclick="closeQuickModal(); openSidebarTab('model');">🔑 Добавить / изменить ключи</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
 <!-- ВШИТЫЙ МАСТЕР-ПРОМТ -->
 <script type="text/plain" id="default-prompt-tpl"># ⚙️ MASTER SYSTEM PROMPT: DEEP REALITY ENGINE (ULTIMATE EDITION)
 
@@ -1081,12 +1254,18 @@
 5. **Сенсорная дисциплина:** Выбирай **1–2 точных, живых якоря** вместо списков из пяти органов чувств и гроздьев прилагательных.
 6. **Синтаксический ритм и масштаб эмоций:** Никакой театральной мелодрамы в обычных разговорах. 90% трения — лёгкая неловкость, усталый вздох, прищур или пауза.
 7. **Литературный перевод визуальных аниме-тропов:** Переводи карикатурные эффекты в реальную физиологию (холодок по шее, жар в ушах, пульсация в виске).
+8. **Визуальная выразительность вёрстки (Visual Polish):**
+   - Чтобы текст читался живо и красиво, используй аккуратную разметку:
+     - Внутренние мысли героя — *курсивом* (на отдельной строке или вплетая в текст).
+     - Прямая речь — всегда с новой строки через длинное тире (`— ...`).
+     - **Жирным выделением** подчёркивай **1–2** резких звука, важных предмета или физические акценты за сцену (например: **звон разбитой чашки**, **холодный щелчок замка**), не перегружая текст.
+     - Записки, SMS-сообщения, объявления, вывески или экраны терминалов внутри мира оформляй отдельной цитатой `> ...` (не путать с HUD).
 
 ---
 
 ## 🗣️ III. ДВИЖОК ДИАЛОГОВ И ИДИОЛЕКТЫ (RAW & NATURAL TALK)
 
-1. **1 голос = 1 абзац.** Прямая речь через длинное тире: `— Погоди, — тихо бросил он, не поднимая головы.` Мысли героя — *курсивом*.
+1. **1 голос = 1 абзац.** Прямая речь через длинное тире: `— Погоди, — тихо бросил он, не поднимая головы.`
 2. **Профессия ≠ Манера речи:** Ломай шаблоны характером (стражник-меланхолик, учёный со сленгом практика, вежливый наёмник).
 3. **Закон подтекста и «Живая речь»:** Люди увиливают, защищаются шутками, запинаются, обрывают фразы, совершают микро-действия (Action Beats) во время речи.
 4. **🛑 Жёсткие запреты в речи:** Запрещено слово «типо», спам `!`, книжные причастные обороты вслух, «терапевтический» тон чат-бота и экспозиция через рот (*«Как ты знаешь, уже десять лет...»*).
@@ -1150,7 +1329,7 @@
 2. Память и Туман войны: не знают ли NPC скрытого?
 3. Хронометр: математика дат и `День X` в HUD синхронизирована со скипами?
 4. POV: не сбилось ли выбранное лицо?
-5. HUD: правильно ли оформлен `> [!NOTE]` и нет ли в конце списка вариантов?
+5. HUD и вёрстка: правильно ли оформлен `> [!NOTE]`, выделены ли *мысли*, `— реплики`, 1–2 **акцента**, и нет ли списка вариантов в конце?
 6. Бан-лист имён, «типо», штампов, «рыжих с веснушками» и пафосной концовки — всё вычищено?
 
 ---
@@ -1164,7 +1343,7 @@
    - Если каких-то важных данных из досье не хватает (например, даты рождения, семьи или точки старта) — дружелюбно и коротко уточни или предложи свой вариант на утверждение, и сразу после ответа игрока запускай **ХОД 1**.</script>
 
 <script>
-const STORAGE_KEY = 'deep_reality_rp_v2';
+const STORAGE_KEY = 'deep_reality_rp_v3';
 const GIST_FILENAME = 'deep-reality-rp-save.json';
 const DEFAULT_BANNED = ['Рина', 'Карен', 'Рин', 'Рэн', 'Кенджи', 'Дайки', 'Кенто', 'Саюри', 'Мио', 'Минато'];
 const DEFAULT_EXTRA_RULES = 'Правило фамилий (сеттинг «современная Япония»): Не использовать банальные фамилии вроде Танаки или Сато — подбирать редкие, осмысленные кандзи.';
@@ -1193,7 +1372,7 @@ let isGenerating = false;
 let abortController = null;
 let currentChoices = [];
 let isChoicesLoading = false;
-const revealedKeys = {}; // Хранит состояние глазика "показать ключ" в текущей сессии
+const revealedKeys = {};
 
 function getDefaultMasterPrompt() {
   return document.getElementById('default-prompt-tpl').textContent.trim();
@@ -1203,6 +1382,8 @@ function createDefaultState() {
   return {
     activeSessionId: 'session-1',
     activeProvider: 'gemini',
+    sidebarCollapsedDesktop: false,
+    keyHealth: {}, // { keySig: { status: 'ok'|'cooldown'|'exhausted'|'invalid'|'error', cooldownUntil: ms, reason: '', checkedAt: '' } }
     cloud: {
       token: '',
       gistId: '',
@@ -1213,10 +1394,13 @@ function createDefaultState() {
     modelSettings: {
       autoFallback: true,
       autoChoices: true,
-      fontSize: 15,
+      fullHistory: true,
+      autoCollapseOldHud: true,
+      fontStyle: 'sans',
+      fontSize: 15.5,
       temperature: 0.85,
       topP: 0.95,
-      maxTokens: 4096,
+      maxTokens: 6144,
       contextLimit: 24,
       geminiThinking: 'medium',
       presencePenalty: 0.15
@@ -1259,13 +1443,16 @@ let state = loadState();
 
 function loadState() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('deep_reality_rp_v1');
+    const raw = localStorage.getItem(STORAGE_KEY)
+      || localStorage.getItem('deep_reality_rp_v2')
+      || localStorage.getItem('deep_reality_rp_v1');
     if (!raw) return createDefaultState();
     const parsed = JSON.parse(raw);
     const def = createDefaultState();
     return {
       ...def,
       ...parsed,
+      keyHealth: parsed.keyHealth || {},
       cloud: { ...def.cloud, ...(parsed.cloud || {}) },
       modelSettings: { ...def.modelSettings, ...(parsed.modelSettings || {}) },
       providers: {
@@ -1299,6 +1486,156 @@ function getValidKeys(prov) {
   return (prov.keys || []).map(k => String(k || '').trim()).filter(Boolean);
 }
 
+/* ====== МОНИТОРИНГ КЛЮЧЕЙ И ТАЙМЕРЫ ОТКАТА ====== */
+function keySig(pid, key) {
+  let h = 0;
+  const s = `${pid}:${key}`;
+  for (let i = 0; i < s.length; i++) {
+    h = ((h << 5) - h + s.charCodeAt(i)) | 0;
+  }
+  return `${pid}_${h >>> 0}`;
+}
+
+function getKeyHealth(pid, key) {
+  if (!key) return null;
+  const sig = keySig(pid, key);
+  const entry = state.keyHealth[sig];
+  if (!entry) return { status: 'unknown', reason: 'Ещё не проверялся' };
+
+  if (entry.status === 'cooldown' || entry.status === 'exhausted') {
+    const left = (entry.cooldownUntil || 0) - Date.now();
+    if (left <= 0) {
+      return { status: 'ok', reason: 'Откат завершён — готов' };
+    }
+    return { ...entry, leftMs: left };
+  }
+  return entry;
+}
+
+function setKeyHealth(pid, key, info) {
+  if (!key) return;
+  const sig = keySig(pid, key);
+  state.keyHealth[sig] = {
+    ...info,
+    checkedAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+  };
+  saveState();
+}
+
+function parseRetryInfo(res, errMsg) {
+  const msg = String(errMsg || '');
+  const retryHeader = res?.headers?.get('retry-after');
+  if (retryHeader) {
+    const sec = parseFloat(retryHeader);
+    if (!isNaN(sec) && sec > 0) {
+      return { status: 'cooldown', ms: Math.ceil(sec * 1000), reason: 'Лимит (Retry-After)' };
+    }
+  }
+  const minSec = msg.match(/(\d+)\s*m(?:in(?:utes?)?)?\s*(\d+(?:\.\d+)?)\s*s/i);
+  if (minSec) {
+    const ms = (parseInt(minSec[1], 10) * 60 + Math.ceil(parseFloat(minSec[2]))) * 1000;
+    return { status: 'cooldown', ms, reason: 'Лимит RPM/TPM' };
+  }
+  const secMatch = msg.match(/(?:retry|try again|wait)\s*(?:in|after)?\s*(\d+(?:\.\d+)?)\s*s/i) || msg.match(/(\d+(?:\.\d+)?)\s*seconds?/i);
+  if (secMatch) {
+    const sec = Math.ceil(parseFloat(secMatch[1]));
+    return { status: 'cooldown', ms: sec * 1000, reason: 'Лимит в минуту (RPM)' };
+  }
+  if (/api key|invalid.*key|unauthorized|permission|expired/i.test(msg) || res?.status === 401 || res?.status === 403) {
+    return { status: 'invalid', ms: 0, reason: 'Неверный/отозванный ключ' };
+  }
+  if (/daily|per\s*day|rpd|credit|balance|billing|insufficient/i.test(msg) || res?.status === 402) {
+    return { status: 'exhausted', ms: 12 * 3600 * 1000, reason: 'Дневной лимит (до сброса суток)' };
+  }
+  if (res?.status === 429 || /quota|rate|limit|exhausted|resource_exhausted/i.test(msg)) {
+    return { status: 'cooldown', ms: 65000, reason: 'Лимит запросов (RPM)' };
+  }
+  return { status: 'error', ms: 0, reason: msg.slice(0, 65) };
+}
+
+function formatDuration(ms) {
+  const totalSec = Math.max(1, Math.ceil(ms / 1000));
+  if (totalSec < 60) return `${totalSec}с`;
+  const m = Math.floor(totalSec / 60);
+  const s = totalSec % 60;
+  if (m < 60) return s ? `${m}м ${s}с` : `${m}м`;
+  const h = Math.floor(m / 60);
+  const rm = m % 60;
+  return `${h}ч ${rm}м`;
+}
+
+function formatKeyHealthBadge(pid, key) {
+  if (!key || !key.trim()) return { cls: '', html: 'Пустой слот' };
+  const h = getKeyHealth(pid, key);
+  if (!h || h.status === 'unknown') return { cls: '', html: '⚪ Не проверялся' };
+  if (h.status === 'ok') return { cls: 'st-ok', html: `🟢 Работает${h.checkedAt ? ' (' + h.checkedAt + ')' : ''}` };
+  if (h.status === 'cooldown') return { cls: 'st-cool', html: `⏳ Откат: <b>${formatDuration(h.leftMs)}</b> (${escapeHtml(h.reason)})` };
+  if (h.status === 'exhausted') return { cls: 'st-bad', html: `🔴 Дневной лимит (~${formatDuration(h.leftMs)})` };
+  if (h.status === 'invalid') return { cls: 'st-bad', html: `🔴 ${escapeHtml(h.reason)}` };
+  return { cls: 'st-bad', html: `⚠️ ${escapeHtml(h.reason)}` };
+}
+
+function refreshCooldownDisplays() {
+  document.querySelectorAll('[data-key-sig]').forEach(el => {
+    const pid = el.getAttribute('data-pid');
+    const key = el.getAttribute('data-raw-key');
+    const badge = formatKeyHealthBadge(pid, key);
+    el.className = 'key-health-line ' + badge.cls;
+    el.innerHTML = badge.html;
+  });
+  updateApiDot();
+}
+
+setInterval(refreshCooldownDisplays, 1000);
+
+function clearAllCooldowns() {
+  state.keyHealth = {};
+  saveState();
+  renderAll();
+  renderKeyMonitorList();
+  showToast('Таймеры отката сброшены', 'ok');
+}
+
+async function pingAllKeys() {
+  const btn = document.getElementById('btn-ping-all');
+  if (btn) { btn.disabled = true; btn.textContent = 'Проверяю...'; }
+  showToast('Проверяю все добавленные ключи...');
+
+  const tasks = [];
+  for (const pid of ['gemini', 'openrouter', 'groq', 'custom']) {
+    const prov = state.providers[pid];
+    const keys = getValidKeys(prov);
+    keys.forEach((key, idx) => {
+      tasks.push((async () => {
+        try {
+          const pingSettings = {
+            ...state.modelSettings,
+            temperature: 0.2,
+            maxTokens: pid === 'gemini' ? 96 : 16,
+            geminiThinking: 'low',
+            presencePenalty: 0
+          };
+          await callAPI(pid, { ...prov, key }, 'Reply OK', [{ role: 'user', content: 'OK' }], pingSettings, null);
+          setKeyHealth(pid, key, { status: 'ok', cooldownUntil: 0, reason: 'Отвечает' });
+        } catch (err) {
+          const parsed = err.retryInfo || { status: 'error', ms: 0, reason: err.message };
+          setKeyHealth(pid, key, {
+            status: parsed.status,
+            cooldownUntil: parsed.ms ? Date.now() + parsed.ms : 0,
+            reason: parsed.reason
+          });
+        }
+      })());
+    });
+  }
+
+  await Promise.all(tasks);
+  if (btn) { btn.disabled = false; btn.textContent = 'Проверить все'; }
+  renderModelTab();
+  renderKeyMonitorList();
+  showToast('Проверка ключей завершена', 'ok');
+}
+
 /* ====== ТОСТЫ ====== */
 function showToast(msg, type = '') {
   const wrap = document.getElementById('toasts');
@@ -1314,6 +1651,9 @@ function showToast(msg, type = '') {
 function renderAll() {
   const s = getActiveSession();
 
+  document.body.classList.toggle('sidebar-collapsed', Boolean(state.sidebarCollapsedDesktop));
+  document.body.classList.toggle('font-serif', state.modelSettings.fontStyle === 'serif');
+
   document.getElementById('inp-title').value = s.title || '';
   document.getElementById('inp-gender').value = s.gender || '';
   document.getElementById('inp-pov').value = s.pov || 'От 1-го лица ("я")';
@@ -1323,9 +1663,12 @@ function renderAll() {
   document.getElementById('topbar-title').textContent = s.title || 'Без названия';
 
   const aiTurns = s.messages.filter(m => m.role === 'assistant').length;
-  document.getElementById('turn-badge').textContent = aiTurns === 0 ? 'Старт' : `Ходов: ${aiTurns}`;
+  const estTokens = estimateSessionTokens(s);
+  document.getElementById('turn-badge').textContent = aiTurns === 0
+    ? 'Старт'
+    : `Ходов: ${aiTurns} · ~${estTokens.toLocaleString('ru-RU')} ток.`;
 
-  applyProseSize();
+  applyVisualSettings();
   renderBannedTags();
   renderModelTab();
   renderCloudTab();
@@ -1333,6 +1676,14 @@ function renderAll() {
   renderChat();
   renderChoicesBar();
   updateComposerMode();
+}
+
+function estimateSessionTokens(s) {
+  let chars = 0;
+  for (const m of s.messages) {
+    if (m.role === 'user' || m.role === 'assistant') chars += (m.content || '').length;
+  }
+  return Math.round(chars / 3.1);
 }
 
 function updateComposerMode() {
@@ -1353,9 +1704,14 @@ function updateComposerMode() {
   chBtn.style.display = isFresh ? 'none' : 'inline-flex';
 }
 
-function applyProseSize() {
-  const sz = state.modelSettings.fontSize || 15;
+function applyVisualSettings() {
+  const sz = state.modelSettings.fontSize || 15.5;
   document.documentElement.style.setProperty('--prose-size', sz + 'px');
+  document.body.classList.toggle('font-serif', state.modelSettings.fontStyle === 'serif');
+  document.getElementById('sel-font-style').value = state.modelSettings.fontStyle || 'sans';
+  document.getElementById('rng-fontsize').value = sz;
+  document.getElementById('val-fontsize').textContent = sz + 'px';
+  document.getElementById('chk-collapse-hud').checked = state.modelSettings.autoCollapseOldHud !== false;
 }
 
 function renderBannedTags() {
@@ -1393,9 +1749,10 @@ function removeBannedName(idx) {
 
 function renderModelTab() {
   const ms = state.modelSettings;
+  document.getElementById('chk-full-history').checked = ms.fullHistory !== false;
+  document.getElementById('ctx-limit-box').style.display = ms.fullHistory !== false ? 'none' : 'flex';
   document.getElementById('chk-fallback').checked = ms.autoFallback;
   document.getElementById('chk-auto-choices').checked = ms.autoChoices;
-  document.getElementById('rng-fontsize').value = ms.fontSize || 15;
   document.getElementById('rng-temp').value = ms.temperature;
   document.getElementById('rng-topp').value = ms.topP;
   document.getElementById('rng-penalty').value = ms.presencePenalty;
@@ -1403,6 +1760,9 @@ function renderModelTab() {
   document.getElementById('inp-context').value = ms.contextLimit;
   document.getElementById('sel-gemini-thinking').value = ms.geminiThinking || 'medium';
   updateRangeLabels();
+
+  const est = estimateSessionTokens(getActiveSession());
+  document.getElementById('ctx-meter').textContent = `~${est.toLocaleString('ru-RU')} / 1M ток.`;
 
   document.getElementById('model-gemini').value = state.providers.gemini.model;
   document.getElementById('model-openrouter').value = state.providers.openrouter.model;
@@ -1414,6 +1774,29 @@ function renderModelTab() {
 
   document.getElementById('quick-provider').value = state.activeProvider;
   updateApiDot();
+}
+
+/* ====== ПРЕСЕТЫ ДЛЯ GEMINI 4 HYDROGEN И GROQ ====== */
+function applyPreset(kind) {
+  const ms = state.modelSettings;
+  if (kind === 'hydrogen') {
+    state.activeProvider = 'gemini';
+    state.providers.gemini.model = 'gemini-4-hydrogen';
+    ms.fullHistory = true;
+    ms.geminiThinking = 'medium';
+    ms.maxTokens = 6144;
+    ms.temperature = 0.85;
+    ms.topP = 0.95;
+    showToast('Включён профиль Gemini 4 Hydrogen (вся история сессии)', 'ok');
+  } else {
+    ms.fullHistory = false;
+    ms.contextLimit = 24;
+    ms.maxTokens = 2048;
+    ms.temperature = 0.85;
+    showToast('Включён экономный профиль (24 хода в памяти)', 'ok');
+  }
+  saveState();
+  renderModelTab();
 }
 
 /* ====== УПРАВЛЕНИЕ МУЛЬТИ-КЛЮЧАМИ ====== */
@@ -1433,6 +1816,9 @@ function renderProviderKeys(pid) {
   if (!prov.keys.length) prov.keys = [''];
 
   prov.keys.forEach((keyVal, idx) => {
+    const item = document.createElement('div');
+    item.className = 'key-item';
+
     const row = document.createElement('div');
     row.className = 'key-row';
 
@@ -1469,13 +1855,25 @@ function renderProviderKeys(pid) {
     row.appendChild(inp);
     row.appendChild(eyeBtn);
     row.appendChild(delBtn);
-    container.appendChild(row);
+    item.appendChild(row);
+
+    if (keyVal && keyVal.trim()) {
+      const st = document.createElement('div');
+      const badge = formatKeyHealthBadge(pid, keyVal.trim());
+      st.className = 'key-health-line ' + badge.cls;
+      st.setAttribute('data-key-sig', keySig(pid, keyVal.trim()));
+      st.setAttribute('data-pid', pid);
+      st.setAttribute('data-raw-key', keyVal.trim());
+      st.innerHTML = badge.html;
+      item.appendChild(st);
+    }
+
+    container.appendChild(item);
   });
 }
 
 function addProviderKey(pid) {
-  const prov = state.providers[pid];
-  prov.keys.push('');
+  state.providers[pid].keys.push('');
   saveState();
   renderProviderKeys(pid);
 }
@@ -1491,8 +1889,7 @@ function handleKeyPaste(e, pid, idx) {
   const lines = text.split(/[\r\n]+/).map(x => x.trim()).filter(Boolean);
   if (lines.length > 1) {
     e.preventDefault();
-    const prov = state.providers[pid];
-    prov.keys.splice(idx, 1, ...lines);
+    state.providers[pid].keys.splice(idx, 1, ...lines);
     saveState();
     renderProviderKeys(pid);
     updateApiDot();
@@ -1553,11 +1950,27 @@ function updateApiDot() {
   const dot = document.getElementById('api-dot');
   const p = state.providers[state.activeProvider];
   const validKeys = getValidKeys(p);
-  const ready = state.activeProvider === 'custom' ? Boolean(p.url) : validKeys.length > 0;
-  dot.className = 'dot ' + (ready ? 'ok' : 'err');
-  dot.title = ready
-    ? `${p.name}: ${p.model} (ключей: ${validKeys.length})`
-    : `${p.name}: добавь хотя бы один ключ во вкладке Модель`;
+
+  if (state.activeProvider === 'custom') {
+    dot.className = 'dot ' + (p.url ? 'ok' : 'err');
+    return;
+  }
+  if (!validKeys.length) {
+    dot.className = 'dot err';
+    dot.title = `${p.name}: ключи не заданы`;
+    return;
+  }
+
+  const anyReady = validKeys.some(k => {
+    const h = getKeyHealth(state.activeProvider, k);
+    return !h || h.status === 'unknown' || h.status === 'ok';
+  });
+  const anyCooling = validKeys.some(k => {
+    const h = getKeyHealth(state.activeProvider, k);
+    return h && h.status === 'cooldown';
+  });
+
+  dot.className = 'dot ' + (anyReady ? 'ok' : (anyCooling ? 'cool' : 'err'));
 }
 
 function renderSessionList() {
@@ -1585,6 +1998,69 @@ function renderSessionList() {
   }
 }
 
+/* ====== МОДАЛКА ⚙️ ====== */
+function openQuickModal() {
+  applyVisualSettings();
+  renderKeyMonitorList();
+  document.getElementById('quick-modal').classList.add('open');
+}
+
+function closeQuickModal() {
+  document.getElementById('quick-modal').classList.remove('open');
+}
+
+function renderKeyMonitorList() {
+  const box = document.getElementById('key-monitor-list');
+  if (!box) return;
+  box.innerHTML = '';
+
+  let count = 0;
+  for (const pid of ['gemini', 'openrouter', 'groq', 'custom']) {
+    const prov = state.providers[pid];
+    const keys = getValidKeys(prov);
+    keys.forEach((k, idx) => {
+      count++;
+      const badge = formatKeyHealthBadge(pid, k);
+      const row = document.createElement('div');
+      row.className = 'monitor-row';
+
+      const isActive = state.activeProvider === pid && prov.activeKeyIndex === idx;
+      row.innerHTML = `
+        <div style="min-width:0;">
+          <div style="font-weight:700;">${escapeHtml(prov.name)} · Ключ #${idx + 1} ${isActive ? '<span style="color:var(--accent);font-size:11px;">(выбран)</span>' : ''}</div>
+          <div class="key-health-line ${badge.cls}" data-key-sig="${keySig(pid, k)}" data-pid="${pid}" data-raw-key="${escapeHtml(k)}" style="padding-left:0;margin-top:2px;">
+            ${badge.html}
+          </div>
+        </div>
+        <button class="btn btn-xs" onclick="selectFromMonitor('${pid}', ${idx})">Выбрать</button>
+      `;
+      box.appendChild(row);
+    });
+  }
+
+  if (!count) {
+    box.innerHTML = '<div class="hint">Ключи пока не добавлены. Нажми «Добавить / изменить ключи».</div>';
+  }
+}
+
+function selectFromMonitor(pid, idx) {
+  state.activeProvider = pid;
+  state.providers[pid].activeKeyIndex = idx;
+  saveState();
+  renderAll();
+  renderKeyMonitorList();
+  showToast(`Выбран ${state.providers[pid].name} · Ключ #${idx + 1}`, 'ok');
+}
+
+function saveVisualSettings() {
+  state.modelSettings.fontStyle = document.getElementById('sel-font-style').value;
+  state.modelSettings.fontSize = parseFloat(document.getElementById('rng-fontsize').value) || 15.5;
+  state.modelSettings.autoCollapseOldHud = document.getElementById('chk-collapse-hud').checked;
+  saveState();
+  applyVisualSettings();
+  renderChat();
+}
+
 /* ====== ФОРМАТИРОВАНИЕ ЧАТА И HUD ====== */
 function escapeHtml(str) {
   return String(str || '')
@@ -1603,10 +2079,11 @@ function formatInlineMarkdown(line) {
   return s;
 }
 
-function renderMessageContent(rawText) {
+function renderMessageContent(rawText, isLatestAi = true) {
   const lines = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
   let html = '';
   let i = 0;
+  const autoCollapse = state.modelSettings.autoCollapseOldHud !== false;
 
   while (i < lines.length) {
     const trimmed = lines[i].trim();
@@ -1620,12 +2097,19 @@ function renderMessageContent(rawText) {
         if (cleanLine) cardLines.push(cleanLine);
         i++;
       }
+
+      // Короткое резюме HUD в шапке (например, строка Время или Место)
+      const timeLine = cardLines.find(l => l.includes('Время') || l.includes('🕒')) || cardLines[0] || '';
+      const shortSummary = timeLine.replace(/\*\*/g, '').replace(/^.*?:\s*/, '').slice(0, 48);
+
       const bodyHtml = cardLines.map(l => `<div class="hud-row">${formatInlineMarkdown(l)}</div>`).join('');
-      const title = type === 'NOTE' ? '📊 HUD — Состояние и мир' : '📌 Сводка';
+      const collapsedCls = (autoCollapse && !isLatestAi) ? ' collapsed' : '';
+      const title = type === 'NOTE' ? '📊 HUD' : '📌 Сводка';
       html += `
-        <div class="hud-card">
+        <div class="hud-card${collapsedCls}">
           <div class="hud-card-head" onclick="this.parentElement.classList.toggle('collapsed')">
             <span>${title}</span>
+            <span class="hud-card-summary">${escapeHtml(shortSummary)}</span>
             <span class="hud-toggle">▾</span>
           </div>
           <div class="hud-card-body">${bodyHtml}</div>
@@ -1639,7 +2123,7 @@ function renderMessageContent(rawText) {
         qLines.push(formatInlineMarkdown(lines[i].replace(/^\s*>\s?/, '')));
         i++;
       }
-      html += `<blockquote>${qLines.join('<br>')}</blockquote>`;
+      html += `<blockquote class="note-quote">${qLines.join('<br>')}</blockquote>`;
       continue;
     }
 
@@ -1648,7 +2132,8 @@ function renderMessageContent(rawText) {
       continue;
     }
 
-    html += `<p>${formatInlineMarkdown(lines[i])}</p>`;
+    const isDialogue = /^[—–-]\s+/.test(trimmed);
+    html += `<p class="${isDialogue ? 'dialogue-line' : ''}">${formatInlineMarkdown(lines[i])}</p>`;
     i++;
   }
 
@@ -1673,7 +2158,7 @@ function renderChat(thinkingText = null) {
     box.innerHTML = `
       <div class="start-card">
         <h2>🚀 Старт новой ролевой истории</h2>
-        <p>Напиши ниже <b>своё первое сообщение-промт</b> — опиши мир, своего персонажа и откуда вы начинаете. Сразу после отправки мастер зафиксирует исключения из боковой панели и запустит игру.</p>
+        <p>Напиши ниже <b>своё первое сообщение-промт</b> — опиши мир, своего персонажа и откуда вы начинаете. После отправки мастер зафиксирует исключения из левой панели и начнёт игру.</p>
 
         <div class="start-checklist">
           <b>Что лучше указать в первом сообщении:</b><br>
@@ -1684,7 +2169,7 @@ function renderChat(thinkingText = null) {
         </div>
 
         <div class="field-group">
-          <div class="field-label">Быстро подставить готовый пример (можно отредактировать под себя):</div>
+          <div class="field-label">Быстро подставить пример (можно отредактировать под себя):</div>
           <div class="tpl-row">
             <button class="btn btn-sm" onclick="applyStartTemplate('japan')">🇯🇵 Современная Япония</button>
             <button class="btn btn-sm" onclick="applyStartTemplate('isekai')">🔮 Исекай / Фэнтези</button>
@@ -1695,6 +2180,9 @@ function renderChat(thinkingText = null) {
       </div>`;
     return;
   }
+
+  let lastAssistantIdx = -1;
+  s.messages.forEach((m, i) => { if (m.role === 'assistant') lastAssistantIdx = i; });
 
   s.messages.forEach((m, idx) => {
     const div = document.createElement('div');
@@ -1713,13 +2201,14 @@ function renderChat(thinkingText = null) {
       <div class="msg-head">
         <div class="msg-author">${author} ${badge}</div>
         <div class="msg-tools">
-          <button class="icon-btn" onclick="copyMsg(${idx})" title="Копировать текст">📋</button>
+          ${m.role === 'assistant' ? `<button class="icon-btn" onclick="pinToDossier(${idx})" title="Добавить суть этого хода в Досье/Память">📌</button>` : ''}
+          <button class="icon-btn" onclick="copyMsg(${idx})" title="Копировать">📋</button>
           ${m.role === 'assistant' ? `<button class="icon-btn" onclick="regenerateFrom(${idx})" title="Перегенерировать">🔄</button>` : ''}
           <button class="icon-btn" onclick="editMsg(${idx})" title="Редактировать">✏️</button>
           <button class="icon-btn" onclick="deleteMsg(${idx})" title="Удалить">🗑</button>
         </div>
       </div>
-      <div class="msg-body">${m.role === 'user' ? formatInlineMarkdown(m.content).replace(/\n/g, '<br>') : renderMessageContent(m.content)}</div>
+      <div class="msg-body">${m.role === 'user' ? formatInlineMarkdown(m.content).replace(/\n/g, '<br>') : renderMessageContent(m.content, idx === lastAssistantIdx)}</div>
     `;
     box.appendChild(div);
   });
@@ -1787,7 +2276,7 @@ function clearChoices() {
   renderChoicesBar();
 }
 
-/* ====== ВКЛАДКИ И НАСТРОЙКИ ====== */
+/* ====== ВКЛАДКИ, САЙДБАР И НАСТРОЙКИ ====== */
 function switchTab(tabId, btnEl) {
   document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
@@ -1803,11 +2292,19 @@ function openSidebarTab(tabId) {
 }
 
 function toggleSidebar(force) {
+  const isMobile = window.innerWidth <= 860;
   const sb = document.getElementById('sidebar');
   const ov = document.getElementById('sidebar-overlay');
-  const open = typeof force === 'boolean' ? force : !sb.classList.contains('open');
-  sb.classList.toggle('open', open);
-  ov.classList.toggle('open', open);
+
+  if (isMobile) {
+    const open = typeof force === 'boolean' ? force : !sb.classList.contains('open');
+    sb.classList.toggle('open', open);
+    ov.classList.toggle('open', open);
+  } else {
+    state.sidebarCollapsedDesktop = typeof force === 'boolean' ? !force : !state.sidebarCollapsedDesktop;
+    document.body.classList.toggle('sidebar-collapsed', state.sidebarCollapsedDesktop);
+    saveState();
+  }
 }
 
 function autoResizeTextarea(el) {
@@ -1840,16 +2337,16 @@ function resetMasterPrompt() {
 
 function saveModelSettings() {
   const ms = state.modelSettings;
+  ms.fullHistory = document.getElementById('chk-full-history').checked;
+  document.getElementById('ctx-limit-box').style.display = ms.fullHistory ? 'none' : 'flex';
   ms.autoFallback = document.getElementById('chk-fallback').checked;
   ms.autoChoices = document.getElementById('chk-auto-choices').checked;
-  ms.fontSize = parseInt(document.getElementById('rng-fontsize').value, 10) || 15;
   ms.temperature = parseFloat(document.getElementById('rng-temp').value) || 0.85;
   ms.topP = parseFloat(document.getElementById('rng-topp').value) || 0.95;
   ms.presencePenalty = parseFloat(document.getElementById('rng-penalty').value) || 0;
-  ms.maxTokens = Math.max(512, parseInt(document.getElementById('inp-maxtokens').value, 10) || 4096);
+  ms.maxTokens = Math.max(512, parseInt(document.getElementById('inp-maxtokens').value, 10) || 6144);
   ms.contextLimit = Math.max(4, parseInt(document.getElementById('inp-context').value, 10) || 24);
   ms.geminiThinking = document.getElementById('sel-gemini-thinking').value;
-  applyProseSize();
   saveState();
 }
 
@@ -1929,6 +2426,7 @@ function clearCurrentMessages() {
 function buildExportPayload(includeKeys) {
   const safe = JSON.parse(JSON.stringify(state));
   delete safe.cloud;
+  delete safe.keyHealth;
   if (!includeKeys) {
     for (const k of Object.keys(safe.providers)) {
       safe.providers[k].keys = [''];
@@ -1942,11 +2440,13 @@ function applyImportedPayload(imp) {
   if (!Array.isArray(imp.sessions)) throw new Error('Неверный формат данных');
   const oldProviders = state.providers;
   const oldCloud = state.cloud;
+  const oldHealth = state.keyHealth;
   const def = createDefaultState();
   state = {
     ...def,
     ...imp,
     cloud: oldCloud,
+    keyHealth: oldHealth,
     modelSettings: { ...state.modelSettings, ...(imp.modelSettings || {}) },
     providers: {
       gemini: normalizeProvider(def.providers.gemini, imp.providers?.gemini),
@@ -2041,9 +2541,7 @@ async function cloudSave(silent = false) {
 
   try {
     let gistId = state.cloud.gistId;
-    if (!gistId) {
-      gistId = await findExistingGistId(token);
-    }
+    if (!gistId) gistId = await findExistingGistId(token);
 
     const body = JSON.stringify({
       description: 'Deep Reality RP — Облачное сохранение',
@@ -2119,7 +2617,18 @@ async function cloudLoad() {
   }
 }
 
-/* ====== РЕДАКТИРОВАНИЕ СООБЩЕНИЙ ====== */
+/* ====== РЕДАКТИРОВАНИЕ СООБЩЕНИЙ И ДОСЬЕ ====== */
+function pinToDossier(idx) {
+  const raw = getActiveSession().messages[idx].content;
+  const note = prompt('Что именно добавить в «Досье и память»?', raw.replace(/>\s*\[!NOTE\][\s\S]*?\n\n/, '').slice(0, 300));
+  if (!note || !note.trim()) return;
+  const s = getActiveSession();
+  s.dossier = (s.dossier ? s.dossier.trim() + '\n• ' : '• ') + note.trim();
+  saveState();
+  document.getElementById('inp-dossier').value = s.dossier;
+  showToast('Добавлено в Досье и память 📌', 'ok');
+}
+
 function copyMsg(idx) {
   const text = getActiveSession().messages[idx].content;
   navigator.clipboard?.writeText(text).then(() => showToast('Скопировано', 'ok'));
@@ -2169,9 +2678,10 @@ function buildFullSystemPrompt(s) {
   return `${constantsBlock}\n\n---\n\n${s.masterPrompt || getDefaultMasterPrompt()}${dossierBlock}`;
 }
 
-/* ====== ОЧЕРЕДЬ КЛЮЧЕЙ И ПРОВАЙДЕРОВ ====== */
+/* ====== ОЧЕРЕДЬ КЛЮЧЕЙ И ПРОВАЙДЕРОВ (С УЧЁТОМ ОТКАТА) ====== */
 function buildCandidateAttempts() {
-  const attempts = [];
+  const ready = [];
+  const cooling = [];
   const providerOrder = state.modelSettings.autoFallback
     ? [state.activeProvider, ...['gemini', 'openrouter', 'groq', 'custom'].filter(id => id !== state.activeProvider)]
     : [state.activeProvider];
@@ -2183,19 +2693,17 @@ function buildCandidateAttempts() {
     if (pid === 'custom') {
       if (!prov.url || !prov.model) continue;
       if (validKeys.length === 0) {
-        attempts.push({ pid, prov, key: '', keyIndex: 0, keyLabel: '' });
+        ready.push({ pid, prov, key: '', keyIndex: 0, keyLabel: '' });
       } else {
         const start = Math.min(prov.activeKeyIndex || 0, validKeys.length - 1);
         const maxTry = state.modelSettings.autoFallback ? validKeys.length : 1;
         for (let off = 0; off < maxTry; off++) {
           const idx = (start + off) % validKeys.length;
-          attempts.push({
-            pid,
-            prov,
-            key: validKeys[idx],
-            keyIndex: idx,
-            keyLabel: validKeys.length > 1 ? `Ключ #${idx + 1}` : ''
-          });
+          const k = validKeys[idx];
+          const h = getKeyHealth(pid, k);
+          const obj = { pid, prov, key: k, keyIndex: idx, keyLabel: validKeys.length > 1 ? `Ключ #${idx + 1}` : '' };
+          if (h && (h.status === 'cooldown' || h.status === 'exhausted' || h.status === 'invalid')) cooling.push(obj);
+          else ready.push(obj);
         }
       }
       continue;
@@ -2206,16 +2714,14 @@ function buildCandidateAttempts() {
     const maxTry = state.modelSettings.autoFallback ? validKeys.length : 1;
     for (let off = 0; off < maxTry; off++) {
       const idx = (start + off) % validKeys.length;
-      attempts.push({
-        pid,
-        prov,
-        key: validKeys[idx],
-        keyIndex: idx,
-        keyLabel: validKeys.length > 1 ? `Ключ #${idx + 1}` : ''
-      });
+      const k = validKeys[idx];
+      const h = getKeyHealth(pid, k);
+      const obj = { pid, prov, key: k, keyIndex: idx, keyLabel: validKeys.length > 1 ? `Ключ #${idx + 1}` : '' };
+      if (h && (h.status === 'cooldown' || h.status === 'exhausted' || h.status === 'invalid')) cooling.push(obj);
+      else ready.push(obj);
     }
   }
-  return attempts;
+  return { ready, cooling };
 }
 
 function isSwitchableError(err) {
@@ -2225,11 +2731,8 @@ function isSwitchableError(err) {
 
 /* ====== СЕТЕВЫЕ ЗАПРОСЫ И МУЛЬТИ-КЛЮЧИ ====== */
 function handleSendOrStop() {
-  if (isGenerating) {
-    abortGeneration();
-  } else {
-    sendUserMessage();
-  }
+  if (isGenerating) abortGeneration();
+  else sendUserMessage();
 }
 
 function abortGeneration() {
@@ -2280,12 +2783,24 @@ function setBusyUI(busy) {
 
 async function runMainGeneration() {
   const s = getActiveSession();
-  const attempts = buildCandidateAttempts();
+  const { ready, cooling } = buildCandidateAttempts();
 
-  if (attempts.length === 0) {
+  if (ready.length === 0 && cooling.length === 0) {
     openSidebarTab('model');
     renderChat();
     return showToast('Добавь хотя бы один API-ключ во вкладке «Модель»!', 'err');
+  }
+
+  let attempts = ready;
+  if (ready.length === 0 && cooling.length > 0) {
+    // Все ключи на откате — покажем ближайший откат, но позволим попробовать, если нажат повтор
+    const soonest = cooling
+      .map(c => ({ c, h: getKeyHealth(c.pid, c.key) }))
+      .sort((a, b) => (a.h.leftMs || 9e9) - (b.h.leftMs || 9e9))[0];
+    if (soonest?.h?.leftMs) {
+      showToast(`Все ключи на откате. Ближайший (${soonest.c.prov.name}) через ${formatDuration(soonest.h.leftMs)}`, 'err');
+    }
+    attempts = cooling;
   }
 
   setBusyUI(true);
@@ -2293,7 +2808,9 @@ async function runMainGeneration() {
 
   const fullSystem = buildFullSystemPrompt(s);
   const cleanMsgs = s.messages.filter(m => m.role === 'user' || m.role === 'assistant');
-  const sliced = cleanMsgs.slice(-(state.modelSettings.contextLimit || 24));
+  const sliced = state.modelSettings.fullHistory !== false
+    ? cleanMsgs
+    : cleanMsgs.slice(-(state.modelSettings.contextLimit || 24));
 
   const startPid = attempts[0].pid;
   const startKeyIdx = attempts[0].keyIndex;
@@ -2312,7 +2829,8 @@ async function runMainGeneration() {
     try {
       const reply = await callWithIntraFallback(att.pid, provCopy, fullSystem, sliced, state.modelSettings, abortController.signal);
 
-      // Фиксируем успешный ключ и провайдер, если пришлось переключиться
+      setKeyHealth(att.pid, att.key, { status: 'ok', cooldownUntil: 0, reason: 'Отвечает' });
+
       const switchedProvider = att.pid !== startPid;
       const switchedKey = att.pid === startPid && att.keyIndex !== startKeyIdx;
 
@@ -2326,7 +2844,7 @@ async function runMainGeneration() {
         const where = `${att.prov.name}${att.keyLabel ? ' (' + att.keyLabel + ')' : ''}`;
         s.messages.push({
           role: 'system_note',
-          content: `⚡ Лимит предыдущего ключа/API — автоматически переключено на ${where} · ${reply.usedModel}.`
+          content: `⚡ Предыдущий ключ ушёл в откат — автоматически переключено на ${where} · ${reply.usedModel}.`
         });
       }
 
@@ -2354,21 +2872,31 @@ async function runMainGeneration() {
         renderChat();
         return;
       }
-      lastError = `${att.prov.name}${keyTag}: ${err.message}`;
+
+      const rInfo = err.retryInfo || { status: 'error', ms: 0, reason: err.message };
+      setKeyHealth(att.pid, att.key, {
+        status: rInfo.status,
+        cooldownUntil: rInfo.ms ? Date.now() + rInfo.ms : 0,
+        reason: rInfo.reason
+      });
+
+      const coolText = rInfo.ms ? ` (откат ~${formatDuration(rInfo.ms)})` : '';
+      lastError = `${att.prov.name}${keyTag}: ${err.message}${coolText}`;
+
       if (!(state.modelSettings.autoFallback && isSwitchableError(err) && i < attempts.length - 1)) {
         break;
       }
-      updateThinkingLabel(`Лимит/ошибка на ${att.prov.name}${keyTag}, пробую следующий ключ...`);
+      updateThinkingLabel(`Лимит на ${att.prov.name}${keyTag}${coolText}, пробую следующий ключ...`);
     }
   }
 
   s.messages.push({
     role: 'system_note',
-    content: `❌ Ошибка: ${lastError}. Проверь ключи или переключи API сверху.`
+    content: `❌ Ошибка: ${lastError}. Открой ⚙️ сверху чтобы увидеть таймеры отката ключей.`
   });
   saveState();
   setBusyUI(false);
-  renderChat();
+  renderAll();
 }
 
 async function callWithIntraFallback(pid, prov, fullSystem, sliced, settings, signal) {
@@ -2392,8 +2920,8 @@ async function generateChoicesNow() {
   const cleanMsgs = s.messages.filter(m => m.role === 'user' || m.role === 'assistant');
   if (!cleanMsgs.length || isGenerating || isChoicesLoading) return;
 
-  const attempts = buildCandidateAttempts();
-  if (!attempts.length) return;
+  const { ready } = buildCandidateAttempts();
+  if (!ready.length) return;
 
   isChoicesLoading = true;
   renderChoicesBar();
@@ -2416,13 +2944,20 @@ async function generateChoicesNow() {
 
   try {
     let raw = '';
-    for (let i = 0; i < Math.min(attempts.length, 4); i++) {
-      const att = attempts[i];
+    for (let i = 0; i < Math.min(ready.length, 4); i++) {
+      const att = ready[i];
       try {
         raw = await callAPI(att.pid, { ...att.prov, key: att.key }, choiceSystem, lastScene, lightSettings, null);
+        setKeyHealth(att.pid, att.key, { status: 'ok', cooldownUntil: 0, reason: 'Отвечает' });
         break;
       } catch (e) {
-        if (!isSwitchableError(e) || i === attempts.length - 1) throw e;
+        const rInfo = e.retryInfo || { status: 'error', ms: 0, reason: e.message };
+        setKeyHealth(att.pid, att.key, {
+          status: rInfo.status,
+          cooldownUntil: rInfo.ms ? Date.now() + rInfo.ms : 0,
+          reason: rInfo.reason
+        });
+        if (!isSwitchableError(e) || i === ready.length - 1) throw e;
       }
     }
     currentChoices = parseChoicesArray(raw);
@@ -2506,8 +3041,10 @@ async function callAPI(pid, prov, systemText, messagesList, settings, signal) {
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      const err = new Error(data.error?.message || `HTTP ${res.status}`);
+      const msg = data.error?.message || `HTTP ${res.status}`;
+      const err = new Error(msg);
       err.status = res.status;
+      err.retryInfo = parseRetryInfo(res, msg);
       throw err;
     }
 
@@ -2564,8 +3101,10 @@ async function callAPI(pid, prov, systemText, messagesList, settings, signal) {
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    const err = new Error(data.error?.message || `HTTP ${res.status}`);
+    const msg = data.error?.message || `HTTP ${res.status}`;
+    const err = new Error(msg);
     err.status = res.status;
+    err.retryInfo = parseRetryInfo(res, msg);
     throw err;
   }
 
