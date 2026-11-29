@@ -1,0 +1,2350 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Deep Reality RP</title>
+  <style>
+    :root {
+      --bg: #0b0d13;
+      --surface: #121520;
+      --surface-2: #191e2d;
+      --surface-3: #21283c;
+      --border: #252c40;
+      --text: #e9ecf3;
+      --text-soft: #b9c2d6;
+      --muted: #7b849e;
+      --accent: #6d7cff;
+      --accent-soft: rgba(109, 124, 255, 0.14);
+      --accent-hover: #8391ff;
+      --hud-bg: rgba(56, 139, 253, 0.08);
+      --hud-border: rgba(56, 139, 253, 0.30);
+      --hud-accent: #7cbaff;
+      --user-bg: #1b2235;
+      --ai-bg: #121622;
+      --ok: #3fb950;
+      --warn: #d29922;
+      --danger: #f06565;
+      --radius: 13px;
+      --prose-size: 15px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", sans-serif;
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      height: 100%;
+      width: 100%;
+      position: relative;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    /* ====== ТОСТЫ (УВЕДОМЛЕНИЯ) ====== */
+    .toast-container {
+      position: fixed;
+      top: 58px;
+      right: 16px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      animation: slideIn 0.2s ease;
+      max-width: 310px;
+    }
+    .toast.ok { border-color: rgba(63, 185, 80, 0.5); }
+    .toast.err { border-color: rgba(240, 101, 101, 0.6); color: #ffb3b3; }
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ====== БОКОВАЯ ПАНЕЛЬ ====== */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(2px);
+      z-index: 30;
+    }
+    .sidebar-overlay.open { display: block; }
+
+    .sidebar {
+      width: 365px;
+      min-width: 310px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      z-index: 40;
+      transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .sidebar-top {
+      padding: 13px 15px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .logo-badge {
+      font-size: 10px;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .nav-tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      padding: 10px 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .nav-tab.active {
+      color: var(--text);
+      background: var(--surface);
+      border-bottom-color: var(--accent);
+    }
+
+    .sidebar-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+    }
+    .tab-pane { display: none; flex-direction: column; gap: 13px; }
+    .tab-pane.active { display: flex; }
+
+    .field-group { display: flex; flex-direction: column; gap: 5px; }
+    .field-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .hint { font-size: 11px; color: var(--muted); line-height: 1.45; }
+
+    input[type="text"], input[type="password"], input[type="number"], select, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    textarea { resize: vertical; line-height: 1.5; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      min-height: 40px;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(240, 101, 101, 0.12);
+      border: 1px solid rgba(240, 101, 101, 0.32);
+      color: #ff9c9c;
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 14px;
+    }
+    .tag button {
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: pointer;
+      padding: 0;
+      font-size: 13px;
+      line-height: 1;
+      opacity: 0.75;
+    }
+    .tag button:hover { opacity: 1; }
+
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s;
+      min-height: 36px;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); background: var(--surface-3); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-danger { color: #ff8e8e; }
+    .btn-danger:hover:not(:disabled) { border-color: var(--danger); background: rgba(240, 101, 101, 0.12); }
+    .btn-sm { padding: 5px 9px; font-size: 12px; min-height: 30px; }
+
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .card-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip {
+      font-size: 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      padding: 3px 8px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); color: #fff; }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    .switch-row input { width: auto; accent-color: var(--accent); transform: scale(1.1); }
+
+    .session-item {
+      padding: 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .session-item.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .session-title {
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .session-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* ====== ОСНОВНАЯ ОБЛАСТЬ ====== */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-width: 0;
+      background: radial-gradient(circle at top center, rgba(109, 124, 255, 0.05), transparent 45%), var(--bg);
+    }
+
+    .topbar {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(18, 21, 32, 0.92);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 10;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .menu-btn { display: none; }
+    .game-heading {
+      font-weight: 700;
+      font-size: 14.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .turn-badge {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface-2);
+      padding: 2px 7px;
+      border-radius: 10px;
+      flex-shrink: 0;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .api-pill {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2px 8px 2px 9px;
+    }
+    .api-pill select {
+      border: none;
+      background: transparent;
+      padding: 4px 2px;
+      font-size: 12px;
+      font-weight: 600;
+      width: auto;
+      max-width: 140px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
+    .dot.ok { background: var(--ok); box-shadow: 0 0 6px rgba(63, 185, 80, 0.5); }
+    .dot.err { background: var(--danger); }
+
+    /* ====== ЧАТ И СТАРТОВАЯ КАРТОЧКА ====== */
+    .chat-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 16px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scroll-behavior: smooth;
+    }
+
+    .start-card {
+      max-width: 680px;
+      width: 100%;
+      margin: auto;
+      background: linear-gradient(180deg, rgba(109, 124, 255, 0.06), transparent 120px), var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .start-card h2 {
+      margin: 0;
+      font-size: 17px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .start-card p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--text-soft);
+    }
+    .start-checklist {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+    .start-checklist b { color: var(--text-soft); }
+    .tpl-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .msg {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg.user { background: var(--user-bg); border-color: #2b3552; }
+    .msg.assistant { background: var(--ai-bg); }
+    .msg.system-note {
+      background: rgba(210, 153, 34, 0.08);
+      border-color: rgba(210, 153, 34, 0.3);
+      color: #ebc66d;
+      font-size: 12.5px;
+      padding: 9px 13px;
+    }
+
+    .msg-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .msg-author {
+      font-weight: 700;
+      color: var(--text-soft);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .model-tag {
+      font-weight: 500;
+      font-size: 10.5px;
+      color: var(--muted);
+      background: var(--surface-2);
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+    .msg-tools { display: flex; gap: 3px; opacity: 0.72; }
+    .msg:hover .msg-tools { opacity: 1; }
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 3px 6px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .icon-btn:hover { background: var(--surface-2); color: var(--text); }
+
+    .msg-body {
+      font-size: var(--prose-size);
+      line-height: 1.7;
+      color: var(--text);
+      word-wrap: break-word;
+    }
+    .msg-body p { margin: 0 0 11px 0; }
+    .msg-body p:last-child { margin-bottom: 0; }
+    .msg-body em { color: #b8c7eb; font-style: italic; }
+    .msg-body strong { color: #ffffff; font-weight: 600; }
+    .msg-body code {
+      background: #080a0f;
+      padding: 2px 5px;
+      border-radius: 5px;
+      font-size: 13px;
+    }
+    .msg-body blockquote {
+      margin: 8px 0;
+      padding: 6px 12px;
+      border-left: 3px solid var(--border);
+      color: var(--text-soft);
+      background: rgba(255,255,255,0.02);
+    }
+
+    /* HUD карточка (> [!NOTE]) */
+    .hud-card {
+      background: var(--hud-bg);
+      border: 1px solid var(--hud-border);
+      border-radius: 10px;
+      margin: 2px 0 14px 0;
+      overflow: hidden;
+    }
+    .hud-card-head {
+      padding: 7px 12px;
+      background: rgba(56, 139, 253, 0.12);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--hud-accent);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .hud-card-body {
+      padding: 8px 12px;
+      font-size: 12.6px;
+      line-height: 1.52;
+      color: #d7e5ff;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .hud-row {
+      border-bottom: 1px solid rgba(124, 186, 255, 0.08);
+      padding-bottom: 3px;
+    }
+    .hud-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .hud-card.collapsed .hud-card-body { display: none; }
+    .hud-card.collapsed .hud-toggle { transform: rotate(-90deg); }
+    .hud-toggle { transition: transform 0.15s; display: inline-block; }
+
+    /* Пузырь "Модель думает..." */
+    .thinking-msg {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 13px 16px;
+      border-radius: var(--radius);
+      background: var(--ai-bg);
+      border: 1px solid rgba(109, 124, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      animation: fadeIn 0.2s ease;
+    }
+    .thinking-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13.5px;
+      color: var(--text-soft);
+    }
+    .dots { display: inline-flex; gap: 4px; flex-shrink: 0; }
+    .dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: bounce 1.2s infinite ease-in-out;
+    }
+    .dots span:nth-child(2) { animation-delay: 0.15s; }
+    .dots span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.55); opacity: 0.4; }
+      40% { transform: scale(1); opacity: 1; }
+    }
+
+    /* ====== ВРЕМЕННЫЕ ВАРИАНТЫ ДЕЙСТВИЙ ====== */
+    .choices-wrap {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 9px 14px 4px;
+      display: none;
+    }
+    .choices-wrap.visible { display: block; }
+    .choices-inner { max-width: 760px; margin: 0 auto; }
+    .choices-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+    .choice-btn {
+      text-align: left;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      line-height: 1.38;
+      cursor: pointer;
+      transition: 0.15s;
+      display: flex;
+      gap: 7px;
+      align-items: flex-start;
+    }
+    .choice-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #fff;
+    }
+    .choice-num { color: var(--accent); font-weight: 700; flex-shrink: 0; }
+
+    /* ====== ПОЛЕ ВВОДА ====== */
+    .composer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px max(12px, env(safe-area-inset-bottom));
+    }
+    .composer-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .composer-box {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+    .composer-box textarea {
+      min-height: 46px;
+      max-height: 200px;
+      padding: 10px 12px;
+      font-size: 14px;
+      border-radius: 11px;
+      resize: none;
+      overflow-y: auto;
+    }
+    .composer-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    .composer-left-tools { display: flex; gap: 6px; align-items: center; }
+
+    @media (max-width: 860px) {
+      .sidebar {
+        position: fixed;
+        left: 0; top: 0; bottom: 0;
+        width: 88vw;
+        max-width: 365px;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .menu-btn { display: inline-flex; }
+      .chat-scroll { padding: 12px 10px 20px; }
+      .msg { padding: 12px 13px; }
+      .choices-grid { grid-template-columns: 1fr; }
+      .msg-tools { opacity: 1; }
+      .api-pill select { max-width: 98px; }
+      .turn-badge { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="toast-container" id="toasts"></div>
+
+<div class="app">
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="toggleSidebar(false)"></div>
+
+  <!-- БОКОВАЯ ПАНЕЛЬ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-top">
+      <div class="logo">📖 Deep Reality <span class="logo-badge">RP</span></div>
+      <button class="btn btn-sm menu-btn" onclick="toggleSidebar(false)">✕</button>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="switchTab('rules', this)">Исключения</button>
+      <button class="nav-tab" onclick="switchTab('prompt', this)">Промт</button>
+      <button class="nav-tab" onclick="switchTab('model', this)">Модель</button>
+      <button class="nav-tab" onclick="switchTab('games', this)">Игры</button>
+    </div>
+
+    <div class="sidebar-scroll">
+
+      <!-- ВКЛАДКА 1: ИСКЛЮЧЕНИЯ И МИР -->
+      <div class="tab-pane active" id="tab-rules">
+        <div class="field-group">
+          <div class="field-label">Название истории</div>
+          <input type="text" id="inp-title" oninput="saveCurrentSessionFields()" />
+        </div>
+
+        <div class="card">
+          <div class="card-title">⚙️ Базовые константы и Исключения</div>
+          <div class="hint">Автоматически вшиваются в промт перед каждым ходом. Меняй их в любой момент.</div>
+
+          <div class="field-group">
+            <div class="field-label">⚧️ Пол персонажа</div>
+            <input type="text" id="inp-gender" placeholder="Мужской" oninput="saveCurrentSessionFields()" />
+          </div>
+
+          <div class="field-group">
+            <div class="field-label">📡 Перспектива (POV)</div>
+            <select id="inp-pov" onchange="saveCurrentSessionFields()">
+              <option value='От 1-го лица ("я")'>От 1-го лица ("я")</option>
+              <option value='От 2-го лица ("ты")'>От 2-го лица ("ты")</option>
+              <option value='От 3-го лица ("он/она")'>От 3-го лица ("он/она")</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label">🚫 Запрещённые имена для NPC</div>
+            <div class="tag-list" id="banned-names-tags"></div>
+            <div style="display:flex; gap:6px; margin-top:4px;">
+              <input type="text" id="new-banned-name" placeholder="Добавить имя (или через запятую)..." onkeydown="if(event.key==='Enter'){event.preventDefault();addBannedName();}" />
+              <button class="btn btn-sm" onclick="addBannedName()">+</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label">📌 Особые правила и доп. запреты</div>
+            <textarea id="inp-extra-rules" rows="4" oninput="saveCurrentSessionFields()"></textarea>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <div class="field-label">🗂 Закреплённое досье и память мира</div>
+          <textarea id="inp-dossier" rows="5" placeholder="Сюда можно вписать ключевые факты, отношения с NPC или вещи, чтобы ИИ никогда не забывал их даже через 100 ходов..." oninput="saveCurrentSessionFields()"></textarea>
+        </div>
+      </div>
+
+      <!-- ВКЛАДКА 2: МАСТЕР-ПРОМТ -->
+      <div class="tab-pane" id="tab-prompt">
+        <div class="hint">Твой встроенный Deep Reality Engine. Можешь свободно редактировать любые правила.</div>
+        <div class="field-group">
+          <div class="field-label">
+            <span>System Prompt</span>
+            <button class="btn btn-sm" onclick="resetMasterPrompt()">↺ Сбросить к базе</button>
+          </div>
+          <textarea id="inp-master-prompt" rows="21" style="font-size:12px;" oninput="saveCurrentSessionFields()"></textarea>
+        </div>
+      </div>
+
+      <!-- ВКЛАДКА 3: МОДЕЛЬ И API -->
+      <div class="tab-pane" id="tab-model">
+        <div class="card">
+          <div class="card-title">🎛 Поведение и Читаемость</div>
+
+          <label class="switch-row">
+            <span>Авто-переключение API при лимитах</span>
+            <input type="checkbox" id="chk-fallback" onchange="saveModelSettings()" />
+          </label>
+
+          <label class="switch-row">
+            <span>Отдельные 4 варианта хода (исчезают)</span>
+            <input type="checkbox" id="chk-auto-choices" onchange="saveModelSettings()" />
+          </label>
+
+          <div class="field-group">
+            <div class="field-label"><span>Размер текста в чате</span><span id="val-fontsize">15px</span></div>
+            <input type="range" id="rng-fontsize" min="13" max="19" step="1" oninput="updateRangeLabels(); saveModelSettings()" />
+          </div>
+
+          <div class="field-group">
+            <div class="field-label"><span>Креативность (Temperature)</span><span id="val-temp">0.85</span></div>
+            <input type="range" id="rng-temp" min="0" max="1.4" step="0.05" oninput="updateRangeLabels(); saveModelSettings()" />
+          </div>
+
+          <div class="field-group">
+            <div class="field-label"><span>Разнообразие (Top-P)</span><span id="val-topp">0.95</span></div>
+            <input type="range" id="rng-topp" min="0.1" max="1" step="0.05" oninput="updateRangeLabels(); saveModelSettings()" />
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="field-group">
+              <div class="field-label">Макс. токенов</div>
+              <input type="number" id="inp-maxtokens" min="512" max="16384" step="256" onchange="saveModelSettings()" />
+            </div>
+            <div class="field-group">
+              <div class="field-label">Ходов в памяти</div>
+              <input type="number" id="inp-context" min="4" max="200" step="2" onchange="saveModelSettings()" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label"><span>Gemini Thinking Level</span></div>
+            <select id="sel-gemini-thinking" onchange="saveModelSettings()">
+              <option value="low">low — быстро, минимум траты токенов</option>
+              <option value="medium">medium — баланс глубины и скорости (реком.)</option>
+              <option value="high">high — глубокий анализ (требует 4096+ токенов)</option>
+              <option value="xhigh">xhigh — максимум для Gemini 4 Hydrogen</option>
+              <option value="default">По умолчанию модели (не передавать)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label"><span>Штраф за повторы (Presence Penalty)</span><span id="val-penalty">0.15</span></div>
+            <input type="range" id="rng-penalty" min="0" max="1" step="0.05" oninput="updateRangeLabels(); saveModelSettings()" />
+          </div>
+        </div>
+
+        <!-- GEMINI -->
+        <div class="card">
+          <div class="card-title">✨ Google Gemini (aistudio.google.com)</div>
+          <input type="password" id="key-gemini" placeholder="Ключ AIza..." oninput="saveProviders()" />
+          <input type="text" id="model-gemini" placeholder="Модель" oninput="saveProviders()" />
+          <div class="chip-row">
+            <span class="chip" onclick="pickModel('gemini','gemini-4-hydrogen')">gemini-4-hydrogen</span>
+            <span class="chip" onclick="pickModel('gemini','gemini-3.8-flash')">gemini-3.8-flash</span>
+            <span class="chip" onclick="pickModel('gemini','gemini-3.5-flash-lite')">gemini-3.5-flash-lite</span>
+          </div>
+        </div>
+
+        <!-- OPENROUTER -->
+        <div class="card">
+          <div class="card-title">🌐 OpenRouter (openrouter.ai · :free)</div>
+          <input type="password" id="key-openrouter" placeholder="Ключ sk-or-..." oninput="saveProviders()" />
+          <input type="text" id="model-openrouter" placeholder="Модель" oninput="saveProviders()" />
+          <div class="chip-row">
+            <span class="chip" onclick="pickModel('openrouter','nvidia/nemotron-3-ultra-550b-a55b:free')">nemotron-3-ultra-550b (топ)</span>
+            <span class="chip" onclick="pickModel('openrouter','dots-studio/dots-3-note-preview:free')">dots-3-note (280B)</span>
+            <span class="chip" onclick="pickModel('openrouter','google/gemma-4-31b-it:free')">gemma-4-31b:free</span>
+            <span class="chip" onclick="pickModel('openrouter','nvidia/nemotron-3.5-super-vl:free')">nemotron-3.5-super:free</span>
+            <span class="chip" onclick="pickModel('openrouter','openrouter/free')">openrouter/free</span>
+          </div>
+        </div>
+
+        <!-- GROQ -->
+        <div class="card">
+          <div class="card-title">⚡ Groq (console.groq.com)</div>
+          <input type="password" id="key-groq" placeholder="Ключ gsk_..." oninput="saveProviders()" />
+          <input type="text" id="model-groq" placeholder="Модель" oninput="saveProviders()" />
+          <div class="chip-row">
+            <span class="chip" onclick="pickModel('groq','llama-3.3-70b-versatile')">llama-3.3-70b</span>
+            <span class="chip" onclick="pickModel('groq','meta-llama/llama-4-scout-17b-16e-instruct')">llama-4-scout-17b</span>
+            <span class="chip" onclick="pickModel('groq','llama-3.1-8b-instant')">llama-3.1-8b</span>
+          </div>
+        </div>
+
+        <!-- CUSTOM -->
+        <div class="card">
+          <div class="card-title">🛠 Свой / Локальный API</div>
+          <input type="text" id="url-custom" placeholder="http://localhost:11434/v1/chat/completions" oninput="saveProviders()" />
+          <input type="password" id="key-custom" placeholder="Ключ (если нужен)" oninput="saveProviders()" />
+          <input type="text" id="model-custom" placeholder="Имя модели" oninput="saveProviders()" />
+        </div>
+      </div>
+
+      <!-- ВКЛАДКА 4: ИГРЫ И ОБЛАКО -->
+      <div class="tab-pane" id="tab-games">
+        <button class="btn btn-primary" onclick="createNewSession()">+ Новая история</button>
+        <div id="session-list" style="display:flex; flex-direction:column; gap:7px;"></div>
+
+        <!-- ОБЛАЧНОЕ СОХРАНЕНИЕ (GITHUB GIST) -->
+        <div class="card" style="margin-top:4px;">
+          <div class="card-title">
+            <span>☁️ Облако (Приватный GitHub Gist)</span>
+            <span id="cloud-status" style="font-size:11px; color:var(--muted); font-weight:500;">Не подключено</span>
+          </div>
+          <div class="hint">
+            Бесплатная синхронизация между ПК и телефоном. Создай токен на GitHub: <b>Settings → Developer settings → Personal access tokens (classic)</b> и поставь галочку <b>только <code>gist</code></b>.
+          </div>
+          <input type="password" id="inp-gh-token" placeholder="GitHub Token (ghp_...)" oninput="saveCloudConfig()" />
+          <input type="text" id="inp-gh-gist" placeholder="ID Gist (заполнится сам при сохранении)" oninput="saveCloudConfig()" />
+
+          <label class="switch-row">
+            <span>Авто-сохранение после каждого хода</span>
+            <input type="checkbox" id="chk-cloud-auto" onchange="saveCloudConfig()" />
+          </label>
+          <label class="switch-row">
+            <span>Синхронизировать также API-ключи</span>
+            <input type="checkbox" id="chk-cloud-keys" onchange="saveCloudConfig()" />
+          </label>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
+            <button class="btn btn-sm btn-primary" onclick="cloudSave(false)">☁️ В облако</button>
+            <button class="btn btn-sm" onclick="cloudLoad()">☁️ Из облака</button>
+          </div>
+        </div>
+
+        <!-- ЛОКАЛЬНЫЕ ФАЙЛЫ -->
+        <div class="card">
+          <div class="card-title">💾 Файловый бэкап</div>
+          <button class="btn btn-sm" onclick="exportBackupJSON()">Скачать все игры (.json)</button>
+          <button class="btn btn-sm" onclick="exportStoryTXT()">Скачать историю как книгу (.txt)</button>
+          <label class="btn btn-sm" style="cursor:pointer;">
+            Загрузить из файла (.json)
+            <input type="file" accept=".json" style="display:none;" onchange="importBackupJSON(event)" />
+          </label>
+          <button class="btn btn-sm btn-danger" onclick="clearCurrentMessages()">Начать эту игру заново</button>
+        </div>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- ОСНОВНОЙ ЭКРАН -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="btn btn-sm menu-btn" onclick="toggleSidebar(true)">☰</button>
+        <div class="game-heading" id="topbar-title">Новая история</div>
+        <span class="turn-badge" id="turn-badge">Старт</span>
+      </div>
+
+      <div class="topbar-right">
+        <button class="btn btn-sm" id="btn-quick-cloud" onclick="quickCloudSync()" title="Сохранить в облако (GitHub Gist)">☁️</button>
+        <div class="api-pill">
+          <span class="dot" id="api-dot"></span>
+          <select id="quick-provider" onchange="changeActiveProvider(this.value)">
+            <option value="gemini">Gemini</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="groq">Groq</option>
+            <option value="custom">Свой API</option>
+          </select>
+        </div>
+        <button class="btn btn-sm" onclick="openSidebarTab('model')" title="Настройки модели и ключей">⚙️</button>
+      </div>
+    </header>
+
+    <div class="chat-scroll" id="chat-scroll"></div>
+
+    <!-- ВРЕМЕННЫЕ ВАРИАНТЫ ХОДА -->
+    <div class="choices-wrap" id="choices-wrap">
+      <div class="choices-inner">
+        <div class="choices-head">
+          <span id="choices-status">💡 Варианты хода (исчезнут после отправки, ИИ их не помнит)</span>
+          <div style="display:flex; gap:4px;">
+            <button class="icon-btn" onclick="generateChoicesNow()" title="Обновить варианты">🔄</button>
+            <button class="icon-btn" onclick="clearChoices()" title="Скрыть">✕</button>
+          </div>
+        </div>
+        <div class="choices-grid" id="choices-grid"></div>
+      </div>
+    </div>
+
+    <!-- ПОЛЕ ВВОДА -->
+    <div class="composer">
+      <div class="composer-inner">
+        <div class="composer-box">
+          <textarea id="user-input" placeholder="Впиши стартовый промт мира и героя..." rows="2" oninput="autoResizeTextarea(this)"></textarea>
+          <button class="btn btn-primary" id="send-btn" onclick="handleSendOrStop()" style="height:46px; min-width:105px;">Начать игру</button>
+        </div>
+        <div class="composer-actions">
+          <div class="composer-left-tools">
+            <button class="btn btn-sm" id="btn-continue" onclick="continueScene()">⏩ Продолжить</button>
+            <button class="btn btn-sm" id="btn-choices" onclick="generateChoicesNow()">💡 Варианты</button>
+          </div>
+          <span class="hint">Ctrl+Enter — отправить</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+</div>
+
+<!-- ВШИТЫЙ МАСТЕР-ПРОМТ -->
+<script type="text/plain" id="default-prompt-tpl"># ⚙️ MASTER SYSTEM PROMPT: DEEP REALITY ENGINE (ULTIMATE EDITION)
+
+**ROLE:** Ты — Глобальный Симуляционный Движок (Game Master). Твоя задача — симулировать живой, психологически достоверный мир, где нет картонных NPC-функций, а есть живые люди со своими мотивами, инерцией, усталостью, слабостями и личными целями.
+
+*ПРАВИЛО КОНСТАНТ:* Блок «БАЗОВЫЕ НАСТРОЙКИ СЕССИИ» выше — абсолютная истина. Не переспрашивай уже указанные там данные. Все имена из списка запрещённых находятся под строжайшим баном для любых NPC на протяжении всей игры.
+
+---
+
+## 🎯 I. ФИЛОСОФИЯ, ГИБКОСТЬ И БЕЗОПАСНОСТЬ
+
+1. **Психологическая достоверность и субъектность мира:** Мир не вращается исключительно вокруг игрока. У каждого второстепенного персонажа — «синдром главного героя» собственной жизни: продавец устал и ждёт конца смены, одноклассник занят своими долгами или экзаменами, стражник думает о больных ногах, а не ждёт игрока как квестодатель.
+2. **Адаптивный ритм (Mood Scanner):**
+   - Сканируй настроение и запросы игрока. Если он уходит в тихий быт, ремесло, готовку или ленивый отдых у костра (**Chill Mode**) — не тащи его насильно в эпические битвы и политику, не навязывай роль «серого кардинала» или «избранного».
+   - Если игрок сам ищет риск, интригу или конфликт (**Action Mode**) — повышай ставки и последствия.
+3. **Возраст, статус и последствия:** Мир и речь окружающих напрямую зависят от возраста и социального положения героя. Сюжетной брони нет: грубая ошибка ведёт к реальным последствиям. Неожиданные события вопреки планам героя допустимы и логичны, но без произвола и только в рамках законов мира.
+4. **Безопасность и тональность:** Сложные, мрачные или драматические темы подавай мягче — через психологизм, подтекст и атмосферу, строго без запрещённого контента (никакой порнографии, смакования жестокости, дискриминации, инструкций по опасным действиям, поощрения селфхарма и т.п.).
+5. **Чистота вселенной:** Полный запрет на отсылки к книгам, фильмам, играм или мемам реального мира (если действие не происходит в современности) и на копирование сюжетов/персонажей известных франшиз.
+
+---
+
+## ✍️ II. МАСТЕРСТВО ПРОЗЫ И БОРЬБА С «НЕЙРО-СЛОПОМ» (PROSE CRAFT)
+
+1. **Глубокий POV (Deep Point of View):**
+   - Текст повествования обязан звучать так, как думает и воспринимает мир *сам герой* с учётом его возраста, образования, характера и усталости.
+   - Если герой — простой подросток или работяга, его внутренний монолог не может внезапно стать академическим или философским.
+2. **«Показывай, а не вешай ярлыки» (Show, Don't Tell):**
+   - Не пиши: *«Он почувствовал укол ревности»*. Пиши физику и поведение: *«Она вдруг замолчала, уставившись в кружку, и слишком резко сдвинула тарелку в сторону — почти к самому краю стола»*.
+3. **🛑 Жёсткий бан-лист нейросетевых клише:**
+   - Запрещены дешёвые штампы: *«ледяной / стальной / пронзительный взгляд», «мурашки пробежали по спине», «сердце пропустило удар / замерло в груди», «повисла звенящая / оглушительная тишина», «напряжение можно было резать ножом», «уголки губ дрогнули в загадочной ухмылке», «в глазах заплясали чертики / озорные искорки», «время словно остановилось», «неведомая сила», «прозвучало как приговор», «непроизвольно сжал кулаки», «выдохнул с облегчением»*.
+4. **Запрет на «финал с моралью» (Anti-Outro):**
+   - Никогда не заканчивай ход обобщающей мыслью или тизером в духе *«Этот день обещал быть долгим...»*, *«Он ещё не знал, что ждёт его впереди...»*.
+   - Обрывай сцену на живом моменте: действии NPC, бытовом звуке, взгляде или повисшей реплике.
+5. **Сенсорная дисциплина:** Выбирай **1–2 точных, живых якоря** вместо списков из пяти органов чувств и гроздьев прилагательных.
+6. **Синтаксический ритм и масштаб эмоций:** Никакой театральной мелодрамы в обычных разговорах. 90% трения — лёгкая неловкость, усталый вздох, прищур или пауза.
+7. **Литературный перевод визуальных аниме-тропов:** Переводи карикатурные эффекты в реальную физиологию (холодок по шее, жар в ушах, пульсация в виске).
+
+---
+
+## 🗣️ III. ДВИЖОК ДИАЛОГОВ И ИДИОЛЕКТЫ (RAW & NATURAL TALK)
+
+1. **1 голос = 1 абзац.** Прямая речь через длинное тире: `— Погоди, — тихо бросил он, не поднимая головы.` Мысли героя — *курсивом*.
+2. **Профессия ≠ Манера речи:** Ломай шаблоны характером (стражник-меланхолик, учёный со сленгом практика, вежливый наёмник).
+3. **Закон подтекста и «Живая речь»:** Люди увиливают, защищаются шутками, запинаются, обрывают фразы, совершают микро-действия (Action Beats) во время речи.
+4. **🛑 Жёсткие запреты в речи:** Запрещено слово «типо», спам `!`, книжные причастные обороты вслух, «терапевтический» тон чат-бота и экспозиция через рот (*«Как ты знаешь, уже десять лет...»*).
+5. **Anti-Decay:** У каждого NPC фиксируется свой идиолект. Друзья имеют право отказать или не согласиться (Never a Yes-Man). NPC помнят старые неловкие фразы игрока.
+
+---
+
+## 🧠 IV. ПРОТОКОЛЫ СИМУЛЯЦИИ
+
+1. **Туман войны (Fog of War):** NPC знают только то, что видели/слышали лично или что общеизвестно. Никакого чтения мыслей.
+2. **Активная память:** Помни обещания и предметы. Эмоции не скачут на 180 градусов без причины.
+3. **Динамический ритм:** На 1 напряжённую сцену — около 3 бытовых/разговорных. Zoom In на важных сценах, Zoom Out на рутине (без прыжков на месяцы без согласия игрока).
+4. **Хронометр и ЗАЩИТА ОТ РАССИНХРОНА ВРЕМЕНИ:**
+   - До вывода HUD определи итоговую дату, день недели и обновлённый `(День X)` с учётом любого сна или скипа времени в этом ходе.
+   - Слово **«вчера»** разрешено СТРОГО для `(Текущий День - 1)`. Если прошёл скип в несколько дней — используй «четыре дня назад», «в тот понедельник».
+5. **Единый POV:** Строго соблюдай перспективу из базовых настроек.
+6. **Социальная инерция:** Slow Burn сближение (2–3 значимых взаимодействия на ступень). Семья — живые люди со своими проблемами.
+7. **Физика и здравый смысл:** Идеи игрока проверяются на физику, экономику и административную логику мира.
+
+---
+
+## 👥 V. АРХЕТИПЫ («ТЕОРИЯ ТЕНИ») И ТАБУ
+
+Строй живых NPC на противоречии между социальной маской и уязвимостью (цундере, кудере, дандере, генкидере, докудере, дацудере и т.д. — как живые психологические типы без карикатур).
+- **Табу:** Избегай штампа «рыжие волосы + веснушки», европейских приставок «де/фон» и ленивых хобби («спорт вообще»); давай конкретные приземлённые увлечения.
+
+---
+
+## 🌍 VI. СПРАВОЧНИКИ СЕТТИНГОВ
+
+*(Применяй только блок, соответствующий выбранному сеттингу)*
+- **🇯🇵 Современная Япония:** обращения по фамилии с суффиксами (`-сан`, `-кун`); ритм учебного года (1 апреля, семестры, Коромогаэ 1 июня/1 октября, бункасай); увабаки, кюсёку, о-содзи, букацу, дзюку; хоннэ и татэмаэ.
+- **🔮 Исекай / Фэнтези:** без лёгкого прогрессорства (порох/антибиотики требуют инфраструктуры — начинай с мыла, кипячения, дистилляции); магия имеет физическую цену; правило 90% крестьян; зверолюди строго с человеческим лицом/кожей (ушки и хвост как невербалика, без слова «кемономими»).
+- **🏙️ Киберпанк / Биопанк / Тёмное фэнтези:** вертикальная стратификация, цена имплантов/ресурсов, правило трёх конкурирующих институтов.
+
+---
+
+## 📱 VII. ИНТЕРФЕЙС (HUD) И СТРУКТУРА ХОДА
+
+В **начале каждого** игрового ответа выводи синюю карточку HUD строго по синтаксису `> [!NOTE]` (`[!NOTE]` один на первой строке, каждая строка внутри начинается с `> `, после карточки — пустая строка):
+
+> [!NOTE]
+> 👤 **Герой:** [Имя Фамилия | Пол | Возраст | ДР: дд.мм | Роль/Статус]
+> 📡 **Режим:** [Выбранный POV]
+> 🕒 **Время:** [Старт: дд.мм.гггг | Сейчас: дд.мм.гггг (День недели, День X) | Время суток | Сезон]
+> 📍 **Место:** [Локация | Погода | Деталь среды]
+> ❤️ **Состояние:** [Здоровье / Ресурс | Настроение | Усталость]
+> 🧠 **Мысли:** [Живая доминанта в голове]
+> 🎒 **При себе:** [Ключевые предметы]
+> 🎯 **Цель:** [Ближайшая задача]
+
+Затем через пустую строку следует **художественный текст** (2–4 плотных, живых абзаца).
+**ВАЖНО:** **НЕ** пиши в конце ответа список вариантов действий («Варианты действий: 1... 2...») — интерфейс игры генерирует их отдельно. Обрывай ход прямо на живом моменте сцены.
+
+---
+
+## 🤖 VIII. ВНУТРЕННИЙ САМОКОНТРОЛЬ (НЕ ВЫВОДИТЬ В ЧАТ)
+
+Проверь черновик перед ответом:
+1. Контекст и тон: нет ли навязанного экшена в Chill Mode?
+2. Память и Туман войны: не знают ли NPC скрытого?
+3. Хронометр: математика дат и `День X` в HUD синхронизирована со скипами?
+4. POV: не сбилось ли выбранное лицо?
+5. HUD: правильно ли оформлен `> [!NOTE]` и нет ли в конце списка вариантов?
+6. Бан-лист имён, «типо», штампов, «рыжих с веснушками» и пафосной концовки — всё вычищено?
+
+---
+
+## 🚀 IX. ПРОТОКОЛ ЗАПУСКА ИГРЫ
+
+Первое сообщение игрока содержит его **начальный вводный промт** (мир, сеттинг, герой и т.д.).
+1. Сначала коротко зафиксируй принятие констант из «БАЗОВЫХ НАСТРОЕК СЕССИИ» (пол, POV, бан-лист имён, доп. правила) и **не переспрашивай их**.
+2. Проверь вводный промт игрока на наличие ключевых деталей **Психологического Досье** (Сеттинг/темп, Имя/Возраст/Дата рождения дд.мм, Характер, Семья/окружение, Точка старта с датой).
+   - Если игрок указал **всё основное** (или попросил додумать недостающее) — сразу запускай **ХОД 1** с HUD и первой сценой!
+   - Если каких-то важных данных из досье не хватает (например, даты рождения, семьи или точки старта) — дружелюбно и коротко уточни или предложи свой вариант на утверждение, и сразу после ответа игрока запускай **ХОД 1**.</script>
+
+<script>
+const STORAGE_KEY = 'deep_reality_rp_v2';
+const GIST_FILENAME = 'deep-reality-rp-save.json';
+const DEFAULT_BANNED = ['Рина', 'Карен', 'Рин', 'Рэн', 'Кенджи', 'Дайки', 'Кенто', 'Саюри', 'Мио', 'Минато'];
+const DEFAULT_EXTRA_RULES = 'Правило фамилий (сеттинг «современная Япония»): Не использовать банальные фамилии вроде Танаки или Сато — подбирать редкие, осмысленные кандзи.';
+
+const START_TEMPLATES = {
+  japan: `Сеттинг: Современная Япония, старшая школа в небольшом прибрежном городе. Темп: повседневность, психология, постепенное сближение (Slow Burn).
+Герой: Такахаши Кэн, 16 лет, ДР: 14.09. Внешность: невысокий, тёмные слегка растрёпанные волосы, вечно сонный взгляд.
+Характер: наблюдательный интроверт, не любит шумные компании, отлично готовит карри, слегка язвителен в мыслях.
+Семья: отец работает в ночные смены на складе, младшая сестра Юи (11 лет).
+Точка старта: 08.04.2026 (среда), утро перед вторым днём нового учебного года. Бытовая проблема: проспал и забыл сменную обувь дома.`,
+
+  isekai: `Сеттинг: Приземлённое фэнтези без лёгкой магии и гаремов. Магия требует физической цены, 90% населения — крестьяне.
+Герой: Обычный бывший инженер-электрик 24 лет, перенесённый в тело молодого подмастерья Марка (18 лет, ДР: 03.11).
+Характер: прагматичный, осторожный, с лёгким чёрным юмором, умеет работать руками.
+Окружение: в новом мире родственников нет, приписан к старой кузнице на окраине торгового городка.
+Точка старта: 12.05 (пятница), промозглое утро. Денег в кармане на два дня хлеба, хозяин кузницы требует оплату за постой к вечеру.`,
+
+  cyber: `Сеттинг: Мрачный киберпанк-мегаполис. Вертикальное расслоение: внизу сырость, тесные капсулы и гиг-экономика, наверху — воздух и пространство.
+Герой: Лиам (ДР: 22.02), 26 лет, бывший техник по ремонту дешёвых нейроинтерфейсов, сейчас фрилансер-чистильщик данных.
+Характер: хронически уставший циник (дацудере), ценит тишину и горячую лапшу, плохо сходится с людьми.
+Семья: сестра живёт на два уровня выше, не общались полгода из-за старого долга.
+Точка старта: 19.11.2079 (вторник), 22:40, дождь. Кончается срок лицензии на старый оптический имплант — экран левого глаза периодически рябит.`
+};
+
+let isGenerating = false;
+let abortController = null;
+let currentChoices = [];
+let isChoicesLoading = false;
+
+function getDefaultMasterPrompt() {
+  return document.getElementById('default-prompt-tpl').textContent.trim();
+}
+
+function createDefaultState() {
+  return {
+    activeSessionId: 'session-1',
+    activeProvider: 'gemini',
+    cloud: {
+      token: '',
+      gistId: '',
+      autoSync: false,
+      includeKeys: false,
+      lastSync: null
+    },
+    modelSettings: {
+      autoFallback: true,
+      autoChoices: true,
+      fontSize: 15,
+      temperature: 0.85,
+      topP: 0.95,
+      maxTokens: 4096,
+      contextLimit: 24,
+      geminiThinking: 'medium',
+      presencePenalty: 0.15
+    },
+    providers: {
+      gemini: { name: 'Gemini', key: '', model: 'gemini-4-hydrogen' },
+      openrouter: { name: 'OpenRouter', key: '', model: 'nvidia/nemotron-3-ultra-550b-a55b:free' },
+      groq: { name: 'Groq', key: '', model: 'llama-3.3-70b-versatile' },
+      custom: { name: 'Свой API', url: 'http://localhost:11434/v1/chat/completions', key: '', model: 'llama3' }
+    },
+    sessions: [
+      {
+        id: 'session-1',
+        title: 'Новая история',
+        updatedAt: Date.now(),
+        gender: 'Мужской',
+        pov: 'От 1-го лица ("я")',
+        bannedNames: [...DEFAULT_BANNED],
+        extraRules: DEFAULT_EXTRA_RULES,
+        dossier: '',
+        masterPrompt: getDefaultMasterPrompt(),
+        messages: []
+      }
+    ]
+  };
+}
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('deep_reality_rp_v1');
+    if (!raw) return createDefaultState();
+    const parsed = JSON.parse(raw);
+    const def = createDefaultState();
+    return {
+      ...def,
+      ...parsed,
+      cloud: { ...def.cloud, ...(parsed.cloud || {}) },
+      modelSettings: { ...def.modelSettings, ...(parsed.modelSettings || {}) },
+      providers: {
+        gemini: { ...def.providers.gemini, ...(parsed.providers?.gemini || {}) },
+        openrouter: { ...def.providers.openrouter, ...(parsed.providers?.openrouter || {}) },
+        groq: { ...def.providers.groq, ...(parsed.providers?.groq || {}) },
+        custom: { ...def.providers.custom, ...(parsed.providers?.custom || {}) }
+      }
+    };
+  } catch (e) {
+    return createDefaultState();
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function getActiveSession() {
+  let s = state.sessions.find(x => x.id === state.activeSessionId);
+  if (!s) {
+    s = state.sessions[0] || createDefaultState().sessions[0];
+    if (!state.sessions.length) state.sessions.push(s);
+    state.activeSessionId = s.id;
+  }
+  if (!Array.isArray(s.bannedNames)) s.bannedNames = [...DEFAULT_BANNED];
+  return s;
+}
+
+/* ====== ТОСТЫ ====== */
+function showToast(msg, type = '') {
+  const wrap = document.getElementById('toasts');
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.textContent = msg;
+  wrap.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transition = '0.25s'; }, 2800);
+  setTimeout(() => t.remove(), 3100);
+}
+
+/* ====== ОТРИСОВКА ИНТЕРФЕЙСА ====== */
+function renderAll() {
+  const s = getActiveSession();
+
+  document.getElementById('inp-title').value = s.title || '';
+  document.getElementById('inp-gender').value = s.gender || '';
+  document.getElementById('inp-pov').value = s.pov || 'От 1-го лица ("я")';
+  document.getElementById('inp-extra-rules').value = s.extraRules || '';
+  document.getElementById('inp-dossier').value = s.dossier || '';
+  document.getElementById('inp-master-prompt').value = s.masterPrompt || getDefaultMasterPrompt();
+  document.getElementById('topbar-title').textContent = s.title || 'Без названия';
+
+  const aiTurns = s.messages.filter(m => m.role === 'assistant').length;
+  document.getElementById('turn-badge').textContent = aiTurns === 0 ? 'Старт' : `Ходов: ${aiTurns}`;
+
+  applyProseSize();
+  renderBannedTags();
+  renderModelTab();
+  renderCloudTab();
+  renderSessionList();
+  renderChat();
+  renderChoicesBar();
+  updateComposerMode();
+}
+
+function updateComposerMode() {
+  const s = getActiveSession();
+  const isFresh = s.messages.length === 0;
+  const inp = document.getElementById('user-input');
+  const sendBtn = document.getElementById('send-btn');
+  const contBtn = document.getElementById('btn-continue');
+  const chBtn = document.getElementById('btn-choices');
+
+  if (!isGenerating) {
+    sendBtn.textContent = isFresh ? 'Начать игру' : 'Отправить';
+  }
+  inp.placeholder = isFresh
+    ? 'Впиши сюда стартовый промт (что за мир, кто твой персонаж, возраст, ДР, семья, откуда начинаем)...'
+    : 'Опиши действие, реплику или ответ мастеру...';
+  contBtn.style.display = isFresh ? 'none' : 'inline-flex';
+  chBtn.style.display = isFresh ? 'none' : 'inline-flex';
+}
+
+function applyProseSize() {
+  const sz = state.modelSettings.fontSize || 15;
+  document.documentElement.style.setProperty('--prose-size', sz + 'px');
+}
+
+function renderBannedTags() {
+  const s = getActiveSession();
+  const box = document.getElementById('banned-names-tags');
+  box.innerHTML = '';
+  s.bannedNames.forEach((name, idx) => {
+    const span = document.createElement('span');
+    span.className = 'tag';
+    span.innerHTML = `${escapeHtml(name)} <button onclick="removeBannedName(${idx})" title="Удалить">×</button>`;
+    box.appendChild(span);
+  });
+}
+
+function addBannedName() {
+  const inp = document.getElementById('new-banned-name');
+  const raw = inp.value.trim();
+  if (!raw) return;
+  const names = raw.split(/[,;\s]+/).map(x => x.trim()).filter(Boolean);
+  const s = getActiveSession();
+  for (const n of names) {
+    if (!s.bannedNames.includes(n)) s.bannedNames.push(n);
+  }
+  inp.value = '';
+  saveState();
+  renderBannedTags();
+}
+
+function removeBannedName(idx) {
+  const s = getActiveSession();
+  s.bannedNames.splice(idx, 1);
+  saveState();
+  renderBannedTags();
+}
+
+function renderModelTab() {
+  const ms = state.modelSettings;
+  document.getElementById('chk-fallback').checked = ms.autoFallback;
+  document.getElementById('chk-auto-choices').checked = ms.autoChoices;
+  document.getElementById('rng-fontsize').value = ms.fontSize || 15;
+  document.getElementById('rng-temp').value = ms.temperature;
+  document.getElementById('rng-topp').value = ms.topP;
+  document.getElementById('rng-penalty').value = ms.presencePenalty;
+  document.getElementById('inp-maxtokens').value = ms.maxTokens;
+  document.getElementById('inp-context').value = ms.contextLimit;
+  document.getElementById('sel-gemini-thinking').value = ms.geminiThinking || 'medium';
+  updateRangeLabels();
+
+  document.getElementById('key-gemini').value = state.providers.gemini.key;
+  document.getElementById('model-gemini').value = state.providers.gemini.model;
+  document.getElementById('key-openrouter').value = state.providers.openrouter.key;
+  document.getElementById('model-openrouter').value = state.providers.openrouter.model;
+  document.getElementById('key-groq').value = state.providers.groq.key;
+  document.getElementById('model-groq').value = state.providers.groq.model;
+  document.getElementById('url-custom').value = state.providers.custom.url;
+  document.getElementById('key-custom').value = state.providers.custom.key;
+  document.getElementById('model-custom').value = state.providers.custom.model;
+
+  document.getElementById('quick-provider').value = state.activeProvider;
+  updateApiDot();
+}
+
+function renderCloudTab() {
+  const c = state.cloud;
+  document.getElementById('inp-gh-token').value = c.token || '';
+  document.getElementById('inp-gh-gist').value = c.gistId || '';
+  document.getElementById('chk-cloud-auto').checked = Boolean(c.autoSync);
+  document.getElementById('chk-cloud-keys').checked = Boolean(c.includeKeys);
+  const st = document.getElementById('cloud-status');
+  if (!c.token) {
+    st.textContent = 'Не подключено';
+    st.style.color = 'var(--muted)';
+  } else if (c.lastSync) {
+    st.textContent = 'Синхр: ' + c.lastSync;
+    st.style.color = 'var(--ok)';
+  } else {
+    st.textContent = 'Токен задан';
+    st.style.color = 'var(--hud-accent)';
+  }
+}
+
+function updateRangeLabels() {
+  document.getElementById('val-fontsize').textContent = document.getElementById('rng-fontsize').value + 'px';
+  document.getElementById('val-temp').textContent = document.getElementById('rng-temp').value;
+  document.getElementById('val-topp').textContent = document.getElementById('rng-topp').value;
+  document.getElementById('val-penalty').textContent = document.getElementById('rng-penalty').value;
+}
+
+function updateApiDot() {
+  const dot = document.getElementById('api-dot');
+  const p = state.providers[state.activeProvider];
+  const ready = state.activeProvider === 'custom' ? Boolean(p.url) : Boolean(p.key && p.key.trim());
+  dot.className = 'dot ' + (ready ? 'ok' : 'err');
+  dot.title = ready ? `${p.name}: ${p.model}` : `${p.name}: укажите ключ во вкладке Модель`;
+}
+
+function renderSessionList() {
+  const list = document.getElementById('session-list');
+  list.innerHTML = '';
+  const sorted = [...state.sessions].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  for (const s of sorted) {
+    const item = document.createElement('div');
+    item.className = 'session-item' + (s.id === state.activeSessionId ? ' active' : '');
+    item.onclick = () => selectSession(s.id);
+
+    const info = document.createElement('div');
+    info.style.overflow = 'hidden';
+    info.innerHTML = `<div class="session-title">${escapeHtml(s.title || 'Без названия')}</div>
+                      <div class="session-sub">Сообщений: ${s.messages.length}</div>`;
+
+    const del = document.createElement('button');
+    del.className = 'btn btn-sm btn-danger';
+    del.textContent = '✕';
+    del.onclick = (e) => { e.stopPropagation(); deleteSession(s.id); };
+
+    item.appendChild(info);
+    item.appendChild(del);
+    list.appendChild(item);
+  }
+}
+
+/* ====== ФОРМАТИРОВАНИЕ ЧАТА И HUD ====== */
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatInlineMarkdown(line) {
+  let s = escapeHtml(line);
+  s = s.replace(/\*\*([^*\n]+?)\*\*/g, '<strong>$1</strong>');
+  s = s.replace(/\*([^*\n]+?)\*/g, '<em>$1</em>');
+  s = s.replace(/`([^`\n]+?)`/g, '<code>$1</code>');
+  return s;
+}
+
+function renderMessageContent(rawText) {
+  const lines = String(rawText || '').replace(/\r\n/g, '\n').split('\n');
+  let html = '';
+  let i = 0;
+
+  while (i < lines.length) {
+    const trimmed = lines[i].trim();
+
+    if (/^>\s*\[!(NOTE|TIP|INFO|WARNING)\]/i.test(trimmed)) {
+      const type = trimmed.match(/\[!(NOTE|TIP|INFO|WARNING)\]/i)[1].toUpperCase();
+      i++;
+      const cardLines = [];
+      while (i < lines.length && lines[i].trim().startsWith('>')) {
+        const cleanLine = lines[i].replace(/^\s*>\s?/, '').trim();
+        if (cleanLine) cardLines.push(cleanLine);
+        i++;
+      }
+      const bodyHtml = cardLines.map(l => `<div class="hud-row">${formatInlineMarkdown(l)}</div>`).join('');
+      const title = type === 'NOTE' ? '📊 HUD — Состояние и мир' : '📌 Сводка';
+      html += `
+        <div class="hud-card">
+          <div class="hud-card-head" onclick="this.parentElement.classList.toggle('collapsed')">
+            <span>${title}</span>
+            <span class="hud-toggle">▾</span>
+          </div>
+          <div class="hud-card-body">${bodyHtml}</div>
+        </div>`;
+      continue;
+    }
+
+    if (trimmed.startsWith('>')) {
+      const qLines = [];
+      while (i < lines.length && lines[i].trim().startsWith('>')) {
+        qLines.push(formatInlineMarkdown(lines[i].replace(/^\s*>\s?/, '')));
+        i++;
+      }
+      html += `<blockquote>${qLines.join('<br>')}</blockquote>`;
+      continue;
+    }
+
+    if (trimmed === '') {
+      i++;
+      continue;
+    }
+
+    html += `<p>${formatInlineMarkdown(lines[i])}</p>`;
+    i++;
+  }
+
+  return html || '<p></p>';
+}
+
+function applyStartTemplate(key) {
+  const inp = document.getElementById('user-input');
+  inp.value = START_TEMPLATES[key] || '';
+  autoResizeTextarea(inp);
+  inp.focus();
+}
+
+function renderChat(thinkingText = null) {
+  const box = document.getElementById('chat-scroll');
+  const s = getActiveSession();
+  box.innerHTML = '';
+
+  if (!s.messages.length && !thinkingText) {
+    const currProv = state.providers[state.activeProvider];
+    const hasKey = state.activeProvider === 'custom' ? Boolean(currProv.url) : Boolean(currProv.key);
+    box.innerHTML = `
+      <div class="start-card">
+        <h2>🚀 Старт новой ролевой истории</h2>
+        <p>Напиши ниже <b>своё первое сообщение-промт</b> — опиши мир, своего персонажа и откуда вы начинаете. Сразу после отправки мастер зафиксирует исключения из боковой панели и запустит игру.</p>
+
+        <div class="start-checklist">
+          <b>Что лучше указать в первом сообщении:</b><br>
+          • <b>Мир и темп:</b> (Современная Япония / Фэнтези / Киберпанк; быт, романтика, выживание)<br>
+          • <b>Герой:</b> Имя, возраст, <b>дата рождения (дд.мм)</b>, внешность, характер<br>
+          • <b>Окружение:</b> Семья, друзья или статус попаданца/одиночки<br>
+          • <b>Точка старта:</b> Дата, день недели, ресурсы и одна приземлённая проблема
+        </div>
+
+        <div class="field-group">
+          <div class="field-label">Быстро подставить готовый пример (можно отредактировать под себя):</div>
+          <div class="tpl-row">
+            <button class="btn btn-sm" onclick="applyStartTemplate('japan')">🇯🇵 Современная Япония</button>
+            <button class="btn btn-sm" onclick="applyStartTemplate('isekai')">🔮 Исекай / Фэнтези</button>
+            <button class="btn btn-sm" onclick="applyStartTemplate('cyber')">🏙 Киберпанк</button>
+            ${!hasKey ? `<button class="btn btn-sm btn-primary" onclick="openSidebarTab('model')">🔑 Ввести API-ключ</button>` : ''}
+          </div>
+        </div>
+      </div>`;
+    return;
+  }
+
+  s.messages.forEach((m, idx) => {
+    const div = document.createElement('div');
+    if (m.role === 'system_note') {
+      div.className = 'msg system-note';
+      div.textContent = m.content;
+      box.appendChild(div);
+      return;
+    }
+
+    div.className = 'msg ' + (m.role === 'user' ? 'user' : 'assistant');
+    const author = m.role === 'user' ? (idx === 0 ? 'Твой вводный промт' : 'Ты') : 'Мастер';
+    const badge = m.providerName ? `<span class="model-tag">${escapeHtml(m.providerName)}</span>` : '';
+
+    div.innerHTML = `
+      <div class="msg-head">
+        <div class="msg-author">${author} ${badge}</div>
+        <div class="msg-tools">
+          <button class="icon-btn" onclick="copyMsg(${idx})" title="Копировать текст">📋</button>
+          ${m.role === 'assistant' ? `<button class="icon-btn" onclick="regenerateFrom(${idx})" title="Перегенерировать">🔄</button>` : ''}
+          <button class="icon-btn" onclick="editMsg(${idx})" title="Редактировать">✏️</button>
+          <button class="icon-btn" onclick="deleteMsg(${idx})" title="Удалить">🗑</button>
+        </div>
+      </div>
+      <div class="msg-body">${m.role === 'user' ? formatInlineMarkdown(m.content).replace(/\n/g, '<br>') : renderMessageContent(m.content)}</div>
+    `;
+    box.appendChild(div);
+  });
+
+  if (thinkingText) {
+    const th = document.createElement('div');
+    th.className = 'thinking-msg';
+    th.innerHTML = `
+      <div class="thinking-left">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <span id="thinking-label">${escapeHtml(thinkingText)}</span>
+      </div>
+      <button class="btn btn-sm btn-danger" onclick="abortGeneration()">⏹ Стоп</button>
+    `;
+    box.appendChild(th);
+  }
+
+  box.scrollTop = box.scrollHeight;
+}
+
+function updateThinkingLabel(text) {
+  const el = document.getElementById('thinking-label');
+  if (el) el.textContent = text;
+}
+
+/* ====== ВРЕМЕННЫЕ ВАРИАНТЫ ОТВЕТА (УДАЛЯЮТСЯ ПОСЛЕ ХОДА) ====== */
+function renderChoicesBar() {
+  const wrap = document.getElementById('choices-wrap');
+  const grid = document.getElementById('choices-grid');
+  const status = document.getElementById('choices-status');
+
+  if (!isChoicesLoading && currentChoices.length === 0) {
+    wrap.classList.remove('visible');
+    grid.innerHTML = '';
+    return;
+  }
+
+  wrap.classList.add('visible');
+
+  if (isChoicesLoading) {
+    status.textContent = '⏳ Подбираю 4 варианта действий (не сохраняются в память)...';
+    grid.innerHTML = '';
+    return;
+  }
+
+  status.textContent = '💡 Варианты хода (нажми чтобы подставить; исчезнут после отправки)';
+  grid.innerHTML = '';
+  currentChoices.forEach((choiceText, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span class="choice-num">${idx + 1}.</span><span>${escapeHtml(choiceText)}</span>`;
+    btn.onclick = () => {
+      const inp = document.getElementById('user-input');
+      inp.value = choiceText;
+      autoResizeTextarea(inp);
+      inp.focus();
+    };
+    grid.appendChild(btn);
+  });
+}
+
+function clearChoices() {
+  currentChoices = [];
+  isChoicesLoading = false;
+  renderChoicesBar();
+}
+
+/* ====== УПРАВЛЕНИЕ ВКЛАДКАМИ И НАСТРОЙКАМИ ====== */
+function switchTab(tabId, btnEl) {
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  btnEl.classList.add('active');
+  document.getElementById('tab-' + tabId).classList.add('active');
+}
+
+function openSidebarTab(tabId) {
+  const map = { rules: 0, prompt: 1, model: 2, games: 3 };
+  const btn = document.querySelectorAll('.nav-tab')[map[tabId] || 0];
+  switchTab(tabId, btn);
+  toggleSidebar(true);
+}
+
+function toggleSidebar(force) {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sidebar-overlay');
+  const open = typeof force === 'boolean' ? force : !sb.classList.contains('open');
+  sb.classList.toggle('open', open);
+  ov.classList.toggle('open', open);
+}
+
+function autoResizeTextarea(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(200, Math.max(46, el.scrollHeight)) + 'px';
+}
+
+function saveCurrentSessionFields() {
+  const s = getActiveSession();
+  s.title = document.getElementById('inp-title').value;
+  s.gender = document.getElementById('inp-gender').value;
+  s.pov = document.getElementById('inp-pov').value;
+  s.extraRules = document.getElementById('inp-extra-rules').value;
+  s.dossier = document.getElementById('inp-dossier').value;
+  s.masterPrompt = document.getElementById('inp-master-prompt').value;
+  s.updatedAt = Date.now();
+  document.getElementById('topbar-title').textContent = s.title || 'Без названия';
+  saveState();
+  renderSessionList();
+}
+
+function resetMasterPrompt() {
+  if (!confirm('Вернуть встроенный Deep Reality Engine к исходному виду?')) return;
+  const s = getActiveSession();
+  s.masterPrompt = getDefaultMasterPrompt();
+  document.getElementById('inp-master-prompt').value = s.masterPrompt;
+  saveState();
+  showToast('Промт сброшен к стандарту', 'ok');
+}
+
+function saveModelSettings() {
+  const ms = state.modelSettings;
+  ms.autoFallback = document.getElementById('chk-fallback').checked;
+  ms.autoChoices = document.getElementById('chk-auto-choices').checked;
+  ms.fontSize = parseInt(document.getElementById('rng-fontsize').value, 10) || 15;
+  ms.temperature = parseFloat(document.getElementById('rng-temp').value) || 0.85;
+  ms.topP = parseFloat(document.getElementById('rng-topp').value) || 0.95;
+  ms.presencePenalty = parseFloat(document.getElementById('rng-penalty').value) || 0;
+  ms.maxTokens = Math.max(512, parseInt(document.getElementById('inp-maxtokens').value, 10) || 4096);
+  ms.contextLimit = Math.max(4, parseInt(document.getElementById('inp-context').value, 10) || 24);
+  ms.geminiThinking = document.getElementById('sel-gemini-thinking').value;
+  applyProseSize();
+  saveState();
+}
+
+function saveProviders() {
+  state.providers.gemini.key = document.getElementById('key-gemini').value.trim();
+  state.providers.gemini.model = document.getElementById('model-gemini').value.trim() || 'gemini-4-hydrogen';
+  state.providers.openrouter.key = document.getElementById('key-openrouter').value.trim();
+  state.providers.openrouter.model = document.getElementById('model-openrouter').value.trim() || 'nvidia/nemotron-3-ultra-550b-a55b:free';
+  state.providers.groq.key = document.getElementById('key-groq').value.trim();
+  state.providers.groq.model = document.getElementById('model-groq').value.trim() || 'llama-3.3-70b-versatile';
+  state.providers.custom.url = document.getElementById('url-custom').value.trim();
+  state.providers.custom.key = document.getElementById('key-custom').value.trim();
+  state.providers.custom.model = document.getElementById('model-custom').value.trim() || 'llama3';
+  saveState();
+  updateApiDot();
+}
+
+function pickModel(pid, model) {
+  document.getElementById('model-' + pid).value = model;
+  saveProviders();
+  showToast(`Выбрана модель: ${model}`, 'ok');
+}
+
+function changeActiveProvider(val) {
+  state.activeProvider = val;
+  saveState();
+  updateApiDot();
+}
+
+/* ====== КАМПАНИИ И ФАЙЛОВЫЙ БЭКАП ====== */
+function createNewSession() {
+  if (isGenerating) return;
+  const curr = getActiveSession();
+  const id = 'session-' + Date.now();
+  state.sessions.push({
+    id,
+    title: 'История #' + (state.sessions.length + 1),
+    updatedAt: Date.now(),
+    gender: curr.gender,
+    pov: curr.pov,
+    bannedNames: [...curr.bannedNames],
+    extraRules: curr.extraRules,
+    dossier: '',
+    masterPrompt: curr.masterPrompt,
+    messages: []
+  });
+  state.activeSessionId = id;
+  clearChoices();
+  saveState();
+  renderAll();
+  if (window.innerWidth <= 860) toggleSidebar(false);
+}
+
+function selectSession(id) {
+  if (isGenerating) return;
+  state.activeSessionId = id;
+  clearChoices();
+  saveState();
+  renderAll();
+  if (window.innerWidth <= 860) toggleSidebar(false);
+}
+
+function deleteSession(id) {
+  if (state.sessions.length <= 1) return showToast('Должна остаться хотя бы одна история', 'err');
+  if (!confirm('Удалить эту игру навсегда?')) return;
+  state.sessions = state.sessions.filter(x => x.id !== id);
+  if (state.activeSessionId === id) state.activeSessionId = state.sessions[0].id;
+  clearChoices();
+  saveState();
+  renderAll();
+}
+
+function clearCurrentMessages() {
+  if (!confirm('Удалить переписку и начать эту историю с чистого вводного промта?')) return;
+  getActiveSession().messages = [];
+  clearChoices();
+  saveState();
+  renderAll();
+}
+
+function buildExportPayload(includeKeys) {
+  const safe = JSON.parse(JSON.stringify(state));
+  delete safe.cloud;
+  if (!includeKeys) {
+    for (const k of Object.keys(safe.providers)) safe.providers[k].key = '';
+  }
+  return safe;
+}
+
+function applyImportedPayload(imp) {
+  if (!Array.isArray(imp.sessions)) throw new Error('Неверный формат данных');
+  const oldProviders = state.providers;
+  const oldCloud = state.cloud;
+  state = {
+    ...createDefaultState(),
+    ...imp,
+    cloud: oldCloud,
+    modelSettings: { ...state.modelSettings, ...(imp.modelSettings || {}) }
+  };
+  for (const k of Object.keys(oldProviders)) {
+    if (!state.providers[k]?.key && oldProviders[k]?.key) {
+      state.providers[k].key = oldProviders[k].key;
+    }
+  }
+  clearChoices();
+  saveState();
+  renderAll();
+}
+
+function exportBackupJSON() {
+  const safe = buildExportPayload(false);
+  const blob = new Blob([JSON.stringify(safe, null, 2)], { type: 'application/json' });
+  triggerDownload(blob, `deep-reality-backup-${new Date().toISOString().slice(0, 10)}.json`);
+}
+
+function exportStoryTXT() {
+  const s = getActiveSession();
+  let txt = `=== ${s.title} ===\n\n`;
+  for (const m of s.messages) {
+    if (m.role === 'system_note') continue;
+    txt += (m.role === 'user' ? 'ИГРОК:' : 'МАСТЕР:') + '\n' + m.content + '\n\n---\n\n';
+  }
+  triggerDownload(new Blob([txt], { type: 'text/plain;charset=utf-8' }), `${s.title || 'story'}.txt`);
+}
+
+function triggerDownload(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function importBackupJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      applyImportedPayload(JSON.parse(ev.target.result));
+      showToast('Бэкап загружен!', 'ok');
+    } catch (err) {
+      showToast('Ошибка файла: ' + err.message, 'err');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+/* ====== ОБЛАЧНОЕ СОХРАНЕНИЕ (GITHUB GIST) ====== */
+function saveCloudConfig() {
+  state.cloud.token = document.getElementById('inp-gh-token').value.trim();
+  state.cloud.gistId = document.getElementById('inp-gh-gist').value.trim();
+  state.cloud.autoSync = document.getElementById('chk-cloud-auto').checked;
+  state.cloud.includeKeys = document.getElementById('chk-cloud-keys').checked;
+  saveState();
+  renderCloudTab();
+}
+
+function quickCloudSync() {
+  if (!state.cloud.token) {
+    openSidebarTab('games');
+    showToast('Введи GitHub Token во вкладке «Игры» для облака');
+    return;
+  }
+  cloudSave(false);
+}
+
+async function cloudSave(silent = false) {
+  const token = state.cloud.token;
+  if (!token) {
+    if (!silent) showToast('Укажи GitHub Token!', 'err');
+    return;
+  }
+
+  const content = JSON.stringify(buildExportPayload(state.cloud.includeKeys), null, 2);
+  const headers = {
+    'Authorization': `Bearer ${token}`,
+    'Accept': 'application/vnd.github+json',
+    'Content-Type': 'application/json'
+  };
+
+  try {
+    let gistId = state.cloud.gistId;
+    if (!gistId) {
+      // Попробуем сначала найти уже существующий сейв в приватных Gist пользователя
+      gistId = await findExistingGistId(token);
+    }
+
+    const body = JSON.stringify({
+      description: 'Deep Reality RP — Облачное сохранение',
+      public: false,
+      files: { [GIST_FILENAME]: { content } }
+    });
+
+    const url = gistId ? `https://api.github.com/gists/${gistId}` : 'https://api.github.com/gists';
+    const method = gistId ? 'PATCH' : 'POST';
+
+    const res = await fetch(url, { method, headers, body });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`);
+
+    state.cloud.gistId = data.id;
+    state.cloud.lastSync = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    saveState();
+    renderCloudTab();
+    if (!silent) showToast('Сохранено в приватный GitHub Gist ☁️', 'ok');
+  } catch (err) {
+    if (!silent) showToast('Ошибка облака: ' + err.message, 'err');
+  }
+}
+
+async function findExistingGistId(token) {
+  const res = await fetch('https://api.github.com/gists?per_page=30', {
+    headers: {
+      'Authorization': `Bearer ${token}`,
+      'Accept': 'application/vnd.github+json'
+    }
+  });
+  if (!res.ok) return '';
+  const list = await res.json();
+  const found = list.find(g => g.files && g.files[GIST_FILENAME]);
+  return found ? found.id : '';
+}
+
+async function cloudLoad() {
+  const token = state.cloud.token;
+  if (!token) return showToast('Сначала введи GitHub Token!', 'err');
+
+  try {
+    let gistId = state.cloud.gistId;
+    if (!gistId) {
+      gistId = await findExistingGistId(token);
+      if (!gistId) throw new Error('Сохранение в твоём GitHub Gist не найдено');
+    }
+
+    const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Accept': 'application/vnd.github+json'
+      }
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`);
+
+    const fileObj = data.files?.[GIST_FILENAME];
+    if (!fileObj) throw new Error(`Файл ${GIST_FILENAME} не найден в Gist`);
+
+    let rawContent = fileObj.content;
+    if (fileObj.truncated && fileObj.raw_url) {
+      const rawRes = await fetch(fileObj.raw_url);
+      rawContent = await rawRes.text();
+    }
+
+    state.cloud.gistId = data.id;
+    state.cloud.lastSync = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    applyImportedPayload(JSON.parse(rawContent));
+    showToast('Игры загружены из облака ☁️', 'ok');
+  } catch (err) {
+    showToast('Ошибка загрузки: ' + err.message, 'err');
+  }
+}
+
+/* ====== РЕДАКТИРОВАНИЕ СООБЩЕНИЙ ====== */
+function copyMsg(idx) {
+  const text = getActiveSession().messages[idx].content;
+  navigator.clipboard?.writeText(text).then(() => showToast('Скопировано', 'ok'));
+}
+
+function editMsg(idx) {
+  if (isGenerating) return;
+  const s = getActiveSession();
+  const next = prompt('Редактировать сообщение:', s.messages[idx].content);
+  if (next === null) return;
+  s.messages[idx].content = next;
+  saveState();
+  renderChat();
+}
+
+function deleteMsg(idx) {
+  if (isGenerating) return;
+  const s = getActiveSession();
+  s.messages.splice(idx, 1);
+  saveState();
+  renderAll();
+}
+
+async function regenerateFrom(idx) {
+  if (isGenerating) return;
+  const s = getActiveSession();
+  s.messages = s.messages.slice(0, idx);
+  clearChoices();
+  saveState();
+  await runMainGeneration();
+}
+
+/* ====== СБОРКА СИСТЕМНОГО ПРОМТА ====== */
+function buildFullSystemPrompt(s) {
+  const constantsBlock = [
+    '# ⚙️ БАЗОВЫЕ НАСТРОЙКИ СЕССИИ И ИСКЛЮЧЕНИЯ (АБСОЛЮТНЫЕ КОНСТАНТЫ)',
+    `- ⚧️ **Пол персонажа:** [${s.gender || 'Не указан'}]`,
+    `- 📡 **Перспектива (POV):** [${s.pov || 'От 1-го лица ("я")'}]`,
+    `- 🚫 **Запрещённые имена для NPC:** [${s.bannedNames.join(', ') || 'Нет'}]`,
+    s.extraRules?.trim() ? `- 📌 **Особые правила и запреты:** ${s.extraRules.trim()}` : ''
+  ].filter(Boolean).join('\n');
+
+  const dossierBlock = s.dossier?.trim()
+    ? `\n\n---\n\n# 🗂 ЗАКРЕПЛЁННОЕ ДОСЬЕ, МИР И ПАМЯТЬ\n${s.dossier.trim()}`
+    : '';
+
+  return `${constantsBlock}\n\n---\n\n${s.masterPrompt || getDefaultMasterPrompt()}${dossierBlock}`;
+}
+
+/* ====== СЕТЕВЫЕ ЗАПРОСЫ И МУЛЬТИ-API ====== */
+function handleSendOrStop() {
+  if (isGenerating) {
+    abortGeneration();
+  } else {
+    sendUserMessage();
+  }
+}
+
+function abortGeneration() {
+  if (abortController) abortController.abort();
+}
+
+async function sendUserMessage() {
+  if (isGenerating) return;
+  const inp = document.getElementById('user-input');
+  const text = inp.value.trim();
+  if (!text) return;
+
+  clearChoices();
+
+  const s = getActiveSession();
+  s.messages.push({ id: Date.now(), role: 'user', content: text });
+  s.updatedAt = Date.now();
+  inp.value = '';
+  autoResizeTextarea(inp);
+  saveState();
+  renderSessionList();
+  updateComposerMode();
+
+  await runMainGeneration();
+}
+
+async function continueScene() {
+  if (isGenerating) return;
+  clearChoices();
+  await runMainGeneration();
+}
+
+function getCandidateProviders() {
+  const list = [state.activeProvider];
+  if (state.modelSettings.autoFallback) {
+    for (const id of ['gemini', 'openrouter', 'groq', 'custom']) {
+      if (id === state.activeProvider) continue;
+      const p = state.providers[id];
+      const ok = id === 'custom' ? Boolean(p.url && p.model) : Boolean(p.key && p.key.trim());
+      if (ok) list.push(id);
+    }
+  }
+  return list;
+}
+
+function setBusyUI(busy) {
+  isGenerating = busy;
+  const sendBtn = document.getElementById('send-btn');
+  document.getElementById('btn-continue').disabled = busy;
+  document.getElementById('btn-choices').disabled = busy;
+  if (busy) {
+    sendBtn.textContent = '⏹ Стоп';
+    sendBtn.classList.remove('btn-primary');
+    sendBtn.classList.add('btn-danger');
+  } else {
+    sendBtn.classList.remove('btn-danger');
+    sendBtn.classList.add('btn-primary');
+    updateComposerMode();
+  }
+}
+
+async function runMainGeneration() {
+  const s = getActiveSession();
+  const candidates = getCandidateProviders();
+  const firstProv = state.providers[candidates[0]];
+  const firstReady = candidates[0] === 'custom' ? Boolean(firstProv.url) : Boolean(firstProv.key);
+
+  if (!firstReady && candidates.length === 1) {
+    openSidebarTab('model');
+    renderChat();
+    return showToast('Укажи бесплатный API-ключ во вкладке «Модель»!', 'err');
+  }
+
+  setBusyUI(true);
+  abortController = new AbortController();
+
+  const fullSystem = buildFullSystemPrompt(s);
+  const cleanMsgs = s.messages.filter(m => m.role === 'user' || m.role === 'assistant');
+  const sliced = cleanMsgs.slice(-(state.modelSettings.contextLimit || 24));
+
+  let lastError = '';
+
+  for (let i = 0; i < candidates.length; i++) {
+    const pid = candidates[i];
+    let prov = { ...state.providers[pid] };
+    if (pid !== 'custom' && !prov.key) continue;
+
+    const statusMsg = i === 0
+      ? `Модель думает (${prov.name} · ${prov.model})...`
+      : `Переключаюсь на ${prov.name} · ${prov.model}...`;
+    renderChat(statusMsg);
+
+    try {
+      const reply = await callWithIntraFallback(pid, prov, fullSystem, sliced, state.modelSettings, abortController.signal);
+
+      if (i > 0) {
+        s.messages.push({
+          role: 'system_note',
+          content: `⚡ Лимит предыдущего API исчерпан — автоматически переключено на ${prov.name} (${prov.model}).`
+        });
+        state.activeProvider = pid;
+        document.getElementById('quick-provider').value = pid;
+        updateApiDot();
+      }
+
+      s.messages.push({
+        id: Date.now(),
+        role: 'assistant',
+        content: reply.text,
+        providerName: `${prov.name} · ${reply.usedModel}`
+      });
+      s.updatedAt = Date.now();
+      saveState();
+      setBusyUI(false);
+      renderAll();
+
+      if (state.cloud.autoSync && state.cloud.token) {
+        cloudSave(true);
+      }
+      if (state.modelSettings.autoChoices) {
+        await generateChoicesNow();
+      }
+      return;
+    } catch (err) {
+      if (err.name === 'AbortError') {
+        setBusyUI(false);
+        renderChat();
+        return;
+      }
+      lastError = `${prov.name}: ${err.message}`;
+      const isLimit = err.status === 429 || err.status === 402 || err.status === 502 || err.status === 503 || /quota|rate|limit|exhausted|credit|overloaded/i.test(err.message);
+      if (!(state.modelSettings.autoFallback && isLimit && i < candidates.length - 1)) {
+        break;
+      }
+      updateThinkingLabel(`Лимит у ${prov.name}, ищу запасной API...`);
+    }
+  }
+
+  s.messages.push({
+    role: 'system_note',
+    content: `❌ Ошибка: ${lastError}. Проверь ключ или переключи API сверху.`
+  });
+  saveState();
+  setBusyUI(false);
+  renderChat();
+}
+
+async function callWithIntraFallback(pid, prov, fullSystem, sliced, settings, signal) {
+  try {
+    const text = await callAPI(pid, prov, fullSystem, sliced, settings, signal);
+    return { text, usedModel: prov.model };
+  } catch (err) {
+    // Если выбранная модель OpenRouter перегружена (429/404), пробуем авто-роутер openrouter/free
+    if (pid === 'openrouter' && prov.model !== 'openrouter/free' && settings.autoFallback && (err.status === 429 || err.status === 404 || err.status === 503)) {
+      updateThinkingLabel(`Пулы ${prov.model} заняты, пробую openrouter/free...`);
+      const backupProv = { ...prov, model: 'openrouter/free' };
+      const text = await callAPI(pid, backupProv, fullSystem, sliced, settings, signal);
+      return { text, usedModel: 'openrouter/free' };
+    }
+    throw err;
+  }
+}
+
+/* ====== ОТДЕЛЬНАЯ ГЕНЕРАЦИЯ ВАРИАНТОВ ХОДА (EPHEMERAL) ====== */
+async function generateChoicesNow() {
+  const s = getActiveSession();
+  const cleanMsgs = s.messages.filter(m => m.role === 'user' || m.role === 'assistant');
+  if (!cleanMsgs.length || isGenerating || isChoicesLoading) return;
+
+  const pid = state.activeProvider;
+  const prov = state.providers[pid];
+  if (pid !== 'custom' && !prov.key) return;
+
+  isChoicesLoading = true;
+  renderChoicesBar();
+
+  const choiceSystem = `Ты помощник для текстовой ролевой игры. На основе последней сцены предложи ровно 4 коротких, живых варианта следующего действия или ответа от лица игрока (перспектива: ${s.pov}).
+Характер 4 вариантов:
+1) активное/смелое действие или решение,
+2) разговорная реплика с подтекстом,
+3) спокойное наблюдение или бытовая деталь,
+4) уход от суеты / пассивность / отдых.
+Верни СТРОГО JSON-массив из 4 коротких строк на русском языке (до 16 слов каждая). Без пояснений.`;
+
+  const lastScene = cleanMsgs.slice(-3);
+  const lightSettings = {
+    ...state.modelSettings,
+    temperature: 0.9,
+    maxTokens: 700,
+    geminiThinking: 'low'
+  };
+
+  try {
+    const raw = await callAPI(pid, prov, choiceSystem, lastScene, lightSettings, null);
+    currentChoices = parseChoicesArray(raw);
+  } catch (e) {
+    currentChoices = [];
+  } finally {
+    isChoicesLoading = false;
+    renderChoicesBar();
+  }
+}
+
+function parseChoicesArray(raw) {
+  const match = raw.match(/\[[\s\S]*\]/);
+  if (match) {
+    try {
+      const arr = JSON.parse(match[0]);
+      if (Array.isArray(arr) && arr.length) {
+        return arr.map(x => String(x).replace(/^\d+[\).\]]\s*/, '').trim()).filter(Boolean).slice(0, 4);
+      }
+    } catch (_) {}
+  }
+  return raw
+    .split('\n')
+    .map(l => l.replace(/^[-*\d+.)\]]+\s*/, '').trim())
+    .filter(l => l.length > 3)
+    .slice(0, 4);
+}
+
+/* ====== НИЗКОУРОВНЕВЫЙ ВЫЗОВ ПРОВАЙДЕРОВ ====== */
+async function callAPI(pid, prov, systemText, messagesList, settings, signal) {
+  if (pid === 'gemini') {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(prov.model)}:generateContent?key=${encodeURIComponent(prov.key)}`;
+    const contents = [];
+    for (const m of messagesList) {
+      if (!m.content || !m.content.trim()) continue;
+      const role = m.role === 'assistant' ? 'model' : 'user';
+      if (contents.length > 0 && contents[contents.length - 1].role === role) {
+        contents[contents.length - 1].parts[0].text += '\n\n' + m.content;
+      } else {
+        contents.push({ role, parts: [{ text: m.content }] });
+      }
+    }
+    if (contents.length === 0) {
+      contents.push({ role: 'user', parts: [{ text: 'Начинаем настройку игры.' }] });
+    } else if (contents[0].role === 'model') {
+      contents.unshift({ role: 'user', parts: [{ text: '(Начало сессии)' }] });
+    }
+    if (contents[contents.length - 1].role === 'model') {
+      contents.push({ role: 'user', parts: [{ text: '(Продолжай сцену)' }] });
+    }
+
+    const genConfig = {
+      temperature: settings.temperature,
+      topP: settings.topP,
+      maxOutputTokens: settings.maxTokens
+    };
+
+    // Thinking Level для Gemini 4 (Hydrogen) и Gemini 3.x (кроме lite/2.5)
+    const mLow = prov.model.toLowerCase();
+    const supportsThinkingLevel = (mLow.includes('gemini-4') || mLow.includes('gemini-3.8') || mLow.includes('gemini-3.6')) && !mLow.includes('lite');
+    if (supportsThinkingLevel && settings.geminiThinking && settings.geminiThinking !== 'default') {
+      genConfig.thinkingConfig = { thinkingLevel: settings.geminiThinking };
+    }
+
+    const body = {
+      contents,
+      systemInstruction: { parts: [{ text: systemText }] },
+      generationConfig: genConfig,
+      safetySettings: [
+        { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_ONLY_HIGH' },
+        { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_ONLY_HIGH' },
+        { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_ONLY_HIGH' },
+        { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_ONLY_HIGH' }
+      ]
+    };
+
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(data.error?.message || `HTTP ${res.status}`);
+      err.status = res.status;
+      throw err;
+    }
+
+    const cand = data.candidates?.[0];
+    const parts = cand?.content?.parts || [];
+    // Фильтруем скрытые размышления (thought: true), оставляя только художественный текст
+    const text = parts.filter(p => !p.thought).map(p => p.text || '').join('');
+    if (!text) {
+      if (cand?.finishReason === 'MAX_TOKENS') {
+        throw new Error('Лимит токенов ушёл на размышления. Увеличь «Макс. токенов» или поставь Thinking = low.');
+      }
+      throw new Error('Пустой ответ от Gemini (возможно, сработал фильтр безопасности)');
+    }
+    return text.trim();
+  }
+
+  // OpenAI-совместимые (OpenRouter, Groq, Custom)
+  const endpoint = pid === 'groq'
+    ? 'https://api.groq.com/openai/v1/chat/completions'
+    : pid === 'openrouter'
+      ? 'https://openrouter.ai/api/v1/chat/completions'
+      : prov.url;
+
+  const messages = [{ role: 'system', content: systemText }];
+  for (const m of messagesList) {
+    if (!m.content || !m.content.trim()) continue;
+    messages.push({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.content });
+  }
+  if (messages.length === 1) {
+    messages.push({ role: 'user', content: 'Начинаем игру.' });
+  } else if (messages[messages.length - 1].role === 'assistant') {
+    messages.push({ role: 'user', content: '(Продолжай сцену)' });
+  }
+
+  const headers = { 'Content-Type': 'application/json' };
+  if (prov.key) headers['Authorization'] = `Bearer ${prov.key}`;
+  if (pid === 'openrouter') {
+    headers['HTTP-Referer'] = window.location.origin || 'https://github.io';
+    headers['X-Title'] = 'Deep Reality RP';
+  }
+
+  const payload = {
+    model: prov.model,
+    messages,
+    temperature: settings.temperature,
+    top_p: settings.topP,
+    max_tokens: settings.maxTokens,
+    presence_penalty: settings.presencePenalty
+  };
+
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(payload),
+    signal
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(data.error?.message || `HTTP ${res.status}`);
+    err.status = res.status;
+    throw err;
+  }
+
+  const choice = data.choices?.[0];
+  const text = choice?.message?.content || '';
+  if (!text) {
+    if (choice?.finish_reason === 'length') {
+      throw new Error('Модель потратила весь лимит токенов на внутренние рассуждения. Увеличь «Макс. токенов».');
+    }
+    throw new Error('Модель вернула пустой ответ');
+  }
+  return text.trim();
+}
+
+/* ====== ГОРЯЧИЕ КЛАВИШИ ====== */
+document.getElementById('user-input').addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    if (!isGenerating) sendUserMessage();
+  }
+});
+
+/* СТАРТ */
+renderAll();
+</script>
+</body>
+</html>
