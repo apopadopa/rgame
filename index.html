@@ -53,7 +53,7 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
 
-    /* ====== ТОСТЫ (УВЕДОМЛЕНИЯ) ====== */
+    /* ====== ТОСТЫ ====== */
     .toast-container {
       position: fixed;
       top: 58px;
@@ -243,6 +243,7 @@
     .btn-danger { color: #ff8e8e; }
     .btn-danger:hover:not(:disabled) { border-color: var(--danger); background: rgba(240, 101, 101, 0.12); }
     .btn-sm { padding: 5px 9px; font-size: 12px; min-height: 30px; }
+    .btn-xs { padding: 3px 7px; font-size: 11px; min-height: 24px; border-radius: 7px; }
 
     .card {
       background: var(--bg);
@@ -261,6 +262,59 @@
       justify-content: space-between;
       gap: 6px;
     }
+
+    /* Мульти-ключи */
+    .key-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .key-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .key-row input {
+      padding: 7px 9px;
+      font-size: 12.5px;
+      flex: 1;
+      min-width: 0;
+    }
+    .key-idx-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 0 7px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: 0.15s;
+    }
+    .key-idx-btn.active {
+      background: rgba(63, 185, 80, 0.15);
+      border-color: var(--ok);
+      color: var(--ok);
+    }
+    .key-mini-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 30px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .key-mini-btn:hover { color: var(--text); border-color: var(--accent); }
+    .key-mini-btn.del:hover { color: #ff8e8e; border-color: var(--danger); }
+
     .chip-row { display: flex; flex-wrap: wrap; gap: 5px; }
     .chip {
       font-size: 11px;
@@ -372,13 +426,13 @@
       font-size: 12px;
       font-weight: 600;
       width: auto;
-      max-width: 140px;
+      max-width: 145px;
     }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex-shrink: 0; }
     .dot.ok { background: var(--ok); box-shadow: 0 0 6px rgba(63, 185, 80, 0.5); }
     .dot.err { background: var(--danger); }
 
-    /* ====== ЧАТ И СТАРТОВАЯ КАРТОЧКА ====== */
+    /* ====== ЧАТ И СТАРТ ====== */
     .chat-scroll {
       flex: 1;
       overflow-y: auto;
@@ -425,11 +479,7 @@
       color: var(--muted);
     }
     .start-checklist b { color: var(--text-soft); }
-    .tpl-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-    }
+    .tpl-row { display: flex; flex-wrap: wrap; gap: 7px; }
 
     .msg {
       width: 100%;
@@ -684,7 +734,7 @@
       .msg { padding: 12px 13px; }
       .choices-grid { grid-template-columns: 1fr; }
       .msg-tools { opacity: 1; }
-      .api-pill select { max-width: 98px; }
+      .api-pill select { max-width: 105px; }
       .turn-badge { display: none; }
     }
   </style>
@@ -769,13 +819,13 @@
         </div>
       </div>
 
-      <!-- ВКЛАДКА 3: МОДЕЛЬ И API -->
+      <!-- ВКЛАДКА 3: МОДЕЛЬ И МУЛЬТИ-КЛЮЧИ -->
       <div class="tab-pane" id="tab-model">
         <div class="card">
           <div class="card-title">🎛 Поведение и Читаемость</div>
 
           <label class="switch-row">
-            <span>Авто-переключение API при лимитах</span>
+            <span>Авто-переключение ключей и API при лимите</span>
             <input type="checkbox" id="chk-fallback" onchange="saveModelSettings()" />
           </label>
 
@@ -827,11 +877,16 @@
           </div>
         </div>
 
+        <div class="hint">Совет: можно добавить сколько угодно ключей через кнопку <b>«+ Ключ»</b> (или просто вставить в поле список ключей с новой строки). При лимите сайт сам переключит ключ на следующий!</div>
+
         <!-- GEMINI -->
         <div class="card">
-          <div class="card-title">✨ Google Gemini (aistudio.google.com)</div>
-          <input type="password" id="key-gemini" placeholder="Ключ AIza..." oninput="saveProviders()" />
-          <input type="text" id="model-gemini" placeholder="Модель" oninput="saveProviders()" />
+          <div class="card-title">
+            <span>✨ Google Gemini</span>
+            <button class="btn btn-xs" onclick="addProviderKey('gemini')">+ Ключ</button>
+          </div>
+          <div class="key-list" id="keys-gemini"></div>
+          <input type="text" id="model-gemini" placeholder="Модель" oninput="saveProviderModels()" />
           <div class="chip-row">
             <span class="chip" onclick="pickModel('gemini','gemini-4-hydrogen')">gemini-4-hydrogen</span>
             <span class="chip" onclick="pickModel('gemini','gemini-3.8-flash')">gemini-3.8-flash</span>
@@ -841,9 +896,12 @@
 
         <!-- OPENROUTER -->
         <div class="card">
-          <div class="card-title">🌐 OpenRouter (openrouter.ai · :free)</div>
-          <input type="password" id="key-openrouter" placeholder="Ключ sk-or-..." oninput="saveProviders()" />
-          <input type="text" id="model-openrouter" placeholder="Модель" oninput="saveProviders()" />
+          <div class="card-title">
+            <span>🌐 OpenRouter (:free)</span>
+            <button class="btn btn-xs" onclick="addProviderKey('openrouter')">+ Ключ</button>
+          </div>
+          <div class="key-list" id="keys-openrouter"></div>
+          <input type="text" id="model-openrouter" placeholder="Модель" oninput="saveProviderModels()" />
           <div class="chip-row">
             <span class="chip" onclick="pickModel('openrouter','nvidia/nemotron-3-ultra-550b-a55b:free')">nemotron-3-ultra-550b (топ)</span>
             <span class="chip" onclick="pickModel('openrouter','dots-studio/dots-3-note-preview:free')">dots-3-note (280B)</span>
@@ -855,9 +913,12 @@
 
         <!-- GROQ -->
         <div class="card">
-          <div class="card-title">⚡ Groq (console.groq.com)</div>
-          <input type="password" id="key-groq" placeholder="Ключ gsk_..." oninput="saveProviders()" />
-          <input type="text" id="model-groq" placeholder="Модель" oninput="saveProviders()" />
+          <div class="card-title">
+            <span>⚡ Groq</span>
+            <button class="btn btn-xs" onclick="addProviderKey('groq')">+ Ключ</button>
+          </div>
+          <div class="key-list" id="keys-groq"></div>
+          <input type="text" id="model-groq" placeholder="Модель" oninput="saveProviderModels()" />
           <div class="chip-row">
             <span class="chip" onclick="pickModel('groq','llama-3.3-70b-versatile')">llama-3.3-70b</span>
             <span class="chip" onclick="pickModel('groq','meta-llama/llama-4-scout-17b-16e-instruct')">llama-4-scout-17b</span>
@@ -867,10 +928,13 @@
 
         <!-- CUSTOM -->
         <div class="card">
-          <div class="card-title">🛠 Свой / Локальный API</div>
-          <input type="text" id="url-custom" placeholder="http://localhost:11434/v1/chat/completions" oninput="saveProviders()" />
-          <input type="password" id="key-custom" placeholder="Ключ (если нужен)" oninput="saveProviders()" />
-          <input type="text" id="model-custom" placeholder="Имя модели" oninput="saveProviders()" />
+          <div class="card-title">
+            <span>🛠 Свой / Локальный API</span>
+            <button class="btn btn-xs" onclick="addProviderKey('custom')">+ Ключ</button>
+          </div>
+          <input type="text" id="url-custom" placeholder="http://localhost:11434/v1/chat/completions" oninput="saveProviderModels()" />
+          <div class="key-list" id="keys-custom"></div>
+          <input type="text" id="model-custom" placeholder="Имя модели" oninput="saveProviderModels()" />
         </div>
       </div>
 
@@ -886,10 +950,10 @@
             <span id="cloud-status" style="font-size:11px; color:var(--muted); font-weight:500;">Не подключено</span>
           </div>
           <div class="hint">
-            Бесплатная синхронизация между ПК и телефоном. Создай токен на GitHub: <b>Settings → Developer settings → Personal access tokens (classic)</b> и поставь галочку <b>только <code>gist</code></b>.
+            Синхронизация между ПК и телефоном. Токен GitHub: <b>Settings → Developer settings → Tokens (classic)</b> → галочка <b>только <code>gist</code></b>.
           </div>
           <input type="password" id="inp-gh-token" placeholder="GitHub Token (ghp_...)" oninput="saveCloudConfig()" />
-          <input type="text" id="inp-gh-gist" placeholder="ID Gist (заполнится сам при сохранении)" oninput="saveCloudConfig()" />
+          <input type="text" id="inp-gh-gist" placeholder="ID Gist (заполнится сам)" oninput="saveCloudConfig()" />
 
           <label class="switch-row">
             <span>Авто-сохранение после каждого хода</span>
@@ -906,7 +970,6 @@
           </div>
         </div>
 
-        <!-- ЛОКАЛЬНЫЕ ФАЙЛЫ -->
         <div class="card">
           <div class="card-title">💾 Файловый бэкап</div>
           <button class="btn btn-sm" onclick="exportBackupJSON()">Скачать все игры (.json)</button>
@@ -932,7 +995,7 @@
       </div>
 
       <div class="topbar-right">
-        <button class="btn btn-sm" id="btn-quick-cloud" onclick="quickCloudSync()" title="Сохранить в облако (GitHub Gist)">☁️</button>
+        <button class="btn btn-sm" id="btn-quick-cloud" onclick="quickCloudSync()" title="Сохранить в облако">☁️</button>
         <div class="api-pill">
           <span class="dot" id="api-dot"></span>
           <select id="quick-provider" onchange="changeActiveProvider(this.value)">
@@ -1095,7 +1158,7 @@
 ## 🚀 IX. ПРОТОКОЛ ЗАПУСКА ИГРЫ
 
 Первое сообщение игрока содержит его **начальный вводный промт** (мир, сеттинг, герой и т.д.).
-1. Сначала коротко зафиксируй принятие констант из «БАЗОВЫХ НАСТРОЕК СЕССИИ» (пол, POV, бан-лист имён, доп. правила) и **не переспрашивай их**.
+1. Сначала коротко зафиксируй принятие констант из «БАЗОВЫХ НАСТРОЙКИ СЕССИИ» (пол, POV, бан-лист имён, доп. правила) и **не переспрашивай их**.
 2. Проверь вводный промт игрока на наличие ключевых деталей **Психологического Досье** (Сеттинг/темп, Имя/Возраст/Дата рождения дд.мм, Характер, Семья/окружение, Точка старта с датой).
    - Если игрок указал **всё основное** (или попросил додумать недостающее) — сразу запускай **ХОД 1** с HUD и первой сценой!
    - Если каких-то важных данных из досье не хватает (например, даты рождения, семьи или точки старта) — дружелюбно и коротко уточни или предложи свой вариант на утверждение, и сразу после ответа игрока запускай **ХОД 1**.</script>
@@ -1130,6 +1193,7 @@ let isGenerating = false;
 let abortController = null;
 let currentChoices = [];
 let isChoicesLoading = false;
+const revealedKeys = {}; // Хранит состояние глазика "показать ключ" в текущей сессии
 
 function getDefaultMasterPrompt() {
   return document.getElementById('default-prompt-tpl').textContent.trim();
@@ -1158,10 +1222,10 @@ function createDefaultState() {
       presencePenalty: 0.15
     },
     providers: {
-      gemini: { name: 'Gemini', key: '', model: 'gemini-4-hydrogen' },
-      openrouter: { name: 'OpenRouter', key: '', model: 'nvidia/nemotron-3-ultra-550b-a55b:free' },
-      groq: { name: 'Groq', key: '', model: 'llama-3.3-70b-versatile' },
-      custom: { name: 'Свой API', url: 'http://localhost:11434/v1/chat/completions', key: '', model: 'llama3' }
+      gemini: { name: 'Gemini', keys: [''], activeKeyIndex: 0, model: 'gemini-4-hydrogen' },
+      openrouter: { name: 'OpenRouter', keys: [''], activeKeyIndex: 0, model: 'nvidia/nemotron-3-ultra-550b-a55b:free' },
+      groq: { name: 'Groq', keys: [''], activeKeyIndex: 0, model: 'llama-3.3-70b-versatile' },
+      custom: { name: 'Свой API', url: 'http://localhost:11434/v1/chat/completions', keys: [''], activeKeyIndex: 0, model: 'llama3' }
     },
     sessions: [
       {
@@ -1180,6 +1244,17 @@ function createDefaultState() {
   };
 }
 
+function normalizeProvider(defProv, savedProv) {
+  const merged = { ...defProv, ...(savedProv || {}) };
+  if (!Array.isArray(merged.keys)) {
+    merged.keys = merged.key ? [String(merged.key)] : [''];
+  }
+  if (merged.keys.length === 0) merged.keys = [''];
+  delete merged.key;
+  merged.activeKeyIndex = Math.max(0, Math.min(merged.activeKeyIndex || 0, merged.keys.length - 1));
+  return merged;
+}
+
 let state = loadState();
 
 function loadState() {
@@ -1194,10 +1269,10 @@ function loadState() {
       cloud: { ...def.cloud, ...(parsed.cloud || {}) },
       modelSettings: { ...def.modelSettings, ...(parsed.modelSettings || {}) },
       providers: {
-        gemini: { ...def.providers.gemini, ...(parsed.providers?.gemini || {}) },
-        openrouter: { ...def.providers.openrouter, ...(parsed.providers?.openrouter || {}) },
-        groq: { ...def.providers.groq, ...(parsed.providers?.groq || {}) },
-        custom: { ...def.providers.custom, ...(parsed.providers?.custom || {}) }
+        gemini: normalizeProvider(def.providers.gemini, parsed.providers?.gemini),
+        openrouter: normalizeProvider(def.providers.openrouter, parsed.providers?.openrouter),
+        groq: normalizeProvider(def.providers.groq, parsed.providers?.groq),
+        custom: normalizeProvider(def.providers.custom, parsed.providers?.custom)
       }
     };
   } catch (e) {
@@ -1218,6 +1293,10 @@ function getActiveSession() {
   }
   if (!Array.isArray(s.bannedNames)) s.bannedNames = [...DEFAULT_BANNED];
   return s;
+}
+
+function getValidKeys(prov) {
+  return (prov.keys || []).map(k => String(k || '').trim()).filter(Boolean);
 }
 
 /* ====== ТОСТЫ ====== */
@@ -1325,17 +1404,122 @@ function renderModelTab() {
   document.getElementById('sel-gemini-thinking').value = ms.geminiThinking || 'medium';
   updateRangeLabels();
 
-  document.getElementById('key-gemini').value = state.providers.gemini.key;
   document.getElementById('model-gemini').value = state.providers.gemini.model;
-  document.getElementById('key-openrouter').value = state.providers.openrouter.key;
   document.getElementById('model-openrouter').value = state.providers.openrouter.model;
-  document.getElementById('key-groq').value = state.providers.groq.key;
   document.getElementById('model-groq').value = state.providers.groq.model;
   document.getElementById('url-custom').value = state.providers.custom.url;
-  document.getElementById('key-custom').value = state.providers.custom.key;
   document.getElementById('model-custom').value = state.providers.custom.model;
 
+  ['gemini', 'openrouter', 'groq', 'custom'].forEach(renderProviderKeys);
+
   document.getElementById('quick-provider').value = state.activeProvider;
+  updateApiDot();
+}
+
+/* ====== УПРАВЛЕНИЕ МУЛЬТИ-КЛЮЧАМИ ====== */
+function renderProviderKeys(pid) {
+  const prov = state.providers[pid];
+  const container = document.getElementById('keys-' + pid);
+  if (!container) return;
+  container.innerHTML = '';
+
+  const placeholders = {
+    gemini: 'AIza...',
+    openrouter: 'sk-or-...',
+    groq: 'gsk_...',
+    custom: 'Ключ (если нужен)'
+  };
+
+  if (!prov.keys.length) prov.keys = [''];
+
+  prov.keys.forEach((keyVal, idx) => {
+    const row = document.createElement('div');
+    row.className = 'key-row';
+
+    const idxBtn = document.createElement('button');
+    idxBtn.className = 'key-idx-btn' + (idx === prov.activeKeyIndex ? ' active' : '');
+    idxBtn.textContent = `#${idx + 1}`;
+    idxBtn.title = idx === prov.activeKeyIndex ? 'Активный ключ' : 'Сделать активным ключом';
+    idxBtn.onclick = () => setActiveKeyIndex(pid, idx);
+
+    const inp = document.createElement('input');
+    const visKey = `${pid}-${idx}`;
+    inp.type = revealedKeys[visKey] ? 'text' : 'password';
+    inp.value = keyVal;
+    inp.placeholder = placeholders[pid] || 'API ключ...';
+    inp.oninput = (e) => updateProviderKey(pid, idx, e.target.value);
+    inp.onpaste = (e) => handleKeyPaste(e, pid, idx);
+
+    const eyeBtn = document.createElement('button');
+    eyeBtn.className = 'key-mini-btn';
+    eyeBtn.textContent = revealedKeys[visKey] ? '🙈' : '👁';
+    eyeBtn.title = 'Показать / скрыть';
+    eyeBtn.onclick = () => {
+      revealedKeys[visKey] = !revealedKeys[visKey];
+      renderProviderKeys(pid);
+    };
+
+    const delBtn = document.createElement('button');
+    delBtn.className = 'key-mini-btn del';
+    delBtn.textContent = '✕';
+    delBtn.title = 'Удалить ключ';
+    delBtn.onclick = () => removeProviderKey(pid, idx);
+
+    row.appendChild(idxBtn);
+    row.appendChild(inp);
+    row.appendChild(eyeBtn);
+    row.appendChild(delBtn);
+    container.appendChild(row);
+  });
+}
+
+function addProviderKey(pid) {
+  const prov = state.providers[pid];
+  prov.keys.push('');
+  saveState();
+  renderProviderKeys(pid);
+}
+
+function updateProviderKey(pid, idx, val) {
+  state.providers[pid].keys[idx] = val.trim();
+  saveState();
+  updateApiDot();
+}
+
+function handleKeyPaste(e, pid, idx) {
+  const text = (e.clipboardData || window.clipboardData).getData('text');
+  const lines = text.split(/[\r\n]+/).map(x => x.trim()).filter(Boolean);
+  if (lines.length > 1) {
+    e.preventDefault();
+    const prov = state.providers[pid];
+    prov.keys.splice(idx, 1, ...lines);
+    saveState();
+    renderProviderKeys(pid);
+    updateApiDot();
+    showToast(`Добавлено ключей: ${lines.length}`, 'ok');
+  }
+}
+
+function setActiveKeyIndex(pid, idx) {
+  state.providers[pid].activeKeyIndex = idx;
+  saveState();
+  renderProviderKeys(pid);
+  showToast(`${state.providers[pid].name}: выбран Ключ #${idx + 1}`, 'ok');
+}
+
+function removeProviderKey(pid, idx) {
+  const prov = state.providers[pid];
+  if (prov.keys.length <= 1) {
+    prov.keys = [''];
+    prov.activeKeyIndex = 0;
+  } else {
+    prov.keys.splice(idx, 1);
+    if (prov.activeKeyIndex >= prov.keys.length) {
+      prov.activeKeyIndex = Math.max(0, prov.keys.length - 1);
+    }
+  }
+  saveState();
+  renderProviderKeys(pid);
   updateApiDot();
 }
 
@@ -1368,9 +1552,12 @@ function updateRangeLabels() {
 function updateApiDot() {
   const dot = document.getElementById('api-dot');
   const p = state.providers[state.activeProvider];
-  const ready = state.activeProvider === 'custom' ? Boolean(p.url) : Boolean(p.key && p.key.trim());
+  const validKeys = getValidKeys(p);
+  const ready = state.activeProvider === 'custom' ? Boolean(p.url) : validKeys.length > 0;
   dot.className = 'dot ' + (ready ? 'ok' : 'err');
-  dot.title = ready ? `${p.name}: ${p.model}` : `${p.name}: укажите ключ во вкладке Модель`;
+  dot.title = ready
+    ? `${p.name}: ${p.model} (ключей: ${validKeys.length})`
+    : `${p.name}: добавь хотя бы один ключ во вкладке Модель`;
 }
 
 function renderSessionList() {
@@ -1482,7 +1669,7 @@ function renderChat(thinkingText = null) {
 
   if (!s.messages.length && !thinkingText) {
     const currProv = state.providers[state.activeProvider];
-    const hasKey = state.activeProvider === 'custom' ? Boolean(currProv.url) : Boolean(currProv.key);
+    const hasKey = state.activeProvider === 'custom' ? Boolean(currProv.url) : getValidKeys(currProv).length > 0;
     box.innerHTML = `
       <div class="start-card">
         <h2>🚀 Старт новой ролевой истории</h2>
@@ -1558,7 +1745,7 @@ function updateThinkingLabel(text) {
   if (el) el.textContent = text;
 }
 
-/* ====== ВРЕМЕННЫЕ ВАРИАНТЫ ОТВЕТА (УДАЛЯЮТСЯ ПОСЛЕ ХОДА) ====== */
+/* ====== ВРЕМЕННЫЕ ВАРИАНТЫ ОТВЕТА ====== */
 function renderChoicesBar() {
   const wrap = document.getElementById('choices-wrap');
   const grid = document.getElementById('choices-grid');
@@ -1600,7 +1787,7 @@ function clearChoices() {
   renderChoicesBar();
 }
 
-/* ====== УПРАВЛЕНИЕ ВКЛАДКАМИ И НАСТРОЙКАМИ ====== */
+/* ====== ВКЛАДКИ И НАСТРОЙКИ ====== */
 function switchTab(tabId, btnEl) {
   document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
@@ -1666,15 +1853,11 @@ function saveModelSettings() {
   saveState();
 }
 
-function saveProviders() {
-  state.providers.gemini.key = document.getElementById('key-gemini').value.trim();
+function saveProviderModels() {
   state.providers.gemini.model = document.getElementById('model-gemini').value.trim() || 'gemini-4-hydrogen';
-  state.providers.openrouter.key = document.getElementById('key-openrouter').value.trim();
   state.providers.openrouter.model = document.getElementById('model-openrouter').value.trim() || 'nvidia/nemotron-3-ultra-550b-a55b:free';
-  state.providers.groq.key = document.getElementById('key-groq').value.trim();
   state.providers.groq.model = document.getElementById('model-groq').value.trim() || 'llama-3.3-70b-versatile';
   state.providers.custom.url = document.getElementById('url-custom').value.trim();
-  state.providers.custom.key = document.getElementById('key-custom').value.trim();
   state.providers.custom.model = document.getElementById('model-custom').value.trim() || 'llama3';
   saveState();
   updateApiDot();
@@ -1682,7 +1865,7 @@ function saveProviders() {
 
 function pickModel(pid, model) {
   document.getElementById('model-' + pid).value = model;
-  saveProviders();
+  saveProviderModels();
   showToast(`Выбрана модель: ${model}`, 'ok');
 }
 
@@ -1747,7 +1930,10 @@ function buildExportPayload(includeKeys) {
   const safe = JSON.parse(JSON.stringify(state));
   delete safe.cloud;
   if (!includeKeys) {
-    for (const k of Object.keys(safe.providers)) safe.providers[k].key = '';
+    for (const k of Object.keys(safe.providers)) {
+      safe.providers[k].keys = [''];
+      safe.providers[k].activeKeyIndex = 0;
+    }
   }
   return safe;
 }
@@ -1756,15 +1942,23 @@ function applyImportedPayload(imp) {
   if (!Array.isArray(imp.sessions)) throw new Error('Неверный формат данных');
   const oldProviders = state.providers;
   const oldCloud = state.cloud;
+  const def = createDefaultState();
   state = {
-    ...createDefaultState(),
+    ...def,
     ...imp,
     cloud: oldCloud,
-    modelSettings: { ...state.modelSettings, ...(imp.modelSettings || {}) }
+    modelSettings: { ...state.modelSettings, ...(imp.modelSettings || {}) },
+    providers: {
+      gemini: normalizeProvider(def.providers.gemini, imp.providers?.gemini),
+      openrouter: normalizeProvider(def.providers.openrouter, imp.providers?.openrouter),
+      groq: normalizeProvider(def.providers.groq, imp.providers?.groq),
+      custom: normalizeProvider(def.providers.custom, imp.providers?.custom)
+    }
   };
   for (const k of Object.keys(oldProviders)) {
-    if (!state.providers[k]?.key && oldProviders[k]?.key) {
-      state.providers[k].key = oldProviders[k].key;
+    if (getValidKeys(state.providers[k]).length === 0 && getValidKeys(oldProviders[k]).length > 0) {
+      state.providers[k].keys = [...oldProviders[k].keys];
+      state.providers[k].activeKeyIndex = oldProviders[k].activeKeyIndex || 0;
     }
   }
   clearChoices();
@@ -1848,7 +2042,6 @@ async function cloudSave(silent = false) {
   try {
     let gistId = state.cloud.gistId;
     if (!gistId) {
-      // Попробуем сначала найти уже существующий сейв в приватных Gist пользователя
       gistId = await findExistingGistId(token);
     }
 
@@ -1976,7 +2169,61 @@ function buildFullSystemPrompt(s) {
   return `${constantsBlock}\n\n---\n\n${s.masterPrompt || getDefaultMasterPrompt()}${dossierBlock}`;
 }
 
-/* ====== СЕТЕВЫЕ ЗАПРОСЫ И МУЛЬТИ-API ====== */
+/* ====== ОЧЕРЕДЬ КЛЮЧЕЙ И ПРОВАЙДЕРОВ ====== */
+function buildCandidateAttempts() {
+  const attempts = [];
+  const providerOrder = state.modelSettings.autoFallback
+    ? [state.activeProvider, ...['gemini', 'openrouter', 'groq', 'custom'].filter(id => id !== state.activeProvider)]
+    : [state.activeProvider];
+
+  for (const pid of providerOrder) {
+    const prov = state.providers[pid];
+    const validKeys = getValidKeys(prov);
+
+    if (pid === 'custom') {
+      if (!prov.url || !prov.model) continue;
+      if (validKeys.length === 0) {
+        attempts.push({ pid, prov, key: '', keyIndex: 0, keyLabel: '' });
+      } else {
+        const start = Math.min(prov.activeKeyIndex || 0, validKeys.length - 1);
+        const maxTry = state.modelSettings.autoFallback ? validKeys.length : 1;
+        for (let off = 0; off < maxTry; off++) {
+          const idx = (start + off) % validKeys.length;
+          attempts.push({
+            pid,
+            prov,
+            key: validKeys[idx],
+            keyIndex: idx,
+            keyLabel: validKeys.length > 1 ? `Ключ #${idx + 1}` : ''
+          });
+        }
+      }
+      continue;
+    }
+
+    if (validKeys.length === 0) continue;
+    const start = Math.min(prov.activeKeyIndex || 0, validKeys.length - 1);
+    const maxTry = state.modelSettings.autoFallback ? validKeys.length : 1;
+    for (let off = 0; off < maxTry; off++) {
+      const idx = (start + off) % validKeys.length;
+      attempts.push({
+        pid,
+        prov,
+        key: validKeys[idx],
+        keyIndex: idx,
+        keyLabel: validKeys.length > 1 ? `Ключ #${idx + 1}` : ''
+      });
+    }
+  }
+  return attempts;
+}
+
+function isSwitchableError(err) {
+  return err.status === 429 || err.status === 401 || err.status === 402 || err.status === 403 || err.status === 502 || err.status === 503 ||
+    /quota|rate|limit|exhausted|credit|overloaded|api key|invalid.*key|permission/i.test(err.message);
+}
+
+/* ====== СЕТЕВЫЕ ЗАПРОСЫ И МУЛЬТИ-КЛЮЧИ ====== */
 function handleSendOrStop() {
   if (isGenerating) {
     abortGeneration();
@@ -2015,19 +2262,6 @@ async function continueScene() {
   await runMainGeneration();
 }
 
-function getCandidateProviders() {
-  const list = [state.activeProvider];
-  if (state.modelSettings.autoFallback) {
-    for (const id of ['gemini', 'openrouter', 'groq', 'custom']) {
-      if (id === state.activeProvider) continue;
-      const p = state.providers[id];
-      const ok = id === 'custom' ? Boolean(p.url && p.model) : Boolean(p.key && p.key.trim());
-      if (ok) list.push(id);
-    }
-  }
-  return list;
-}
-
 function setBusyUI(busy) {
   isGenerating = busy;
   const sendBtn = document.getElementById('send-btn');
@@ -2046,14 +2280,12 @@ function setBusyUI(busy) {
 
 async function runMainGeneration() {
   const s = getActiveSession();
-  const candidates = getCandidateProviders();
-  const firstProv = state.providers[candidates[0]];
-  const firstReady = candidates[0] === 'custom' ? Boolean(firstProv.url) : Boolean(firstProv.key);
+  const attempts = buildCandidateAttempts();
 
-  if (!firstReady && candidates.length === 1) {
+  if (attempts.length === 0) {
     openSidebarTab('model');
     renderChat();
-    return showToast('Укажи бесплатный API-ключ во вкладке «Модель»!', 'err');
+    return showToast('Добавь хотя бы один API-ключ во вкладке «Модель»!', 'err');
   }
 
   setBusyUI(true);
@@ -2063,36 +2295,46 @@ async function runMainGeneration() {
   const cleanMsgs = s.messages.filter(m => m.role === 'user' || m.role === 'assistant');
   const sliced = cleanMsgs.slice(-(state.modelSettings.contextLimit || 24));
 
+  const startPid = attempts[0].pid;
+  const startKeyIdx = attempts[0].keyIndex;
   let lastError = '';
 
-  for (let i = 0; i < candidates.length; i++) {
-    const pid = candidates[i];
-    let prov = { ...state.providers[pid] };
-    if (pid !== 'custom' && !prov.key) continue;
+  for (let i = 0; i < attempts.length; i++) {
+    const att = attempts[i];
+    const provCopy = { ...att.prov, key: att.key };
+    const keyTag = att.keyLabel ? ` · ${att.keyLabel}` : '';
 
     const statusMsg = i === 0
-      ? `Модель думает (${prov.name} · ${prov.model})...`
-      : `Переключаюсь на ${prov.name} · ${prov.model}...`;
+      ? `Модель думает (${att.prov.name} · ${att.prov.model}${keyTag})...`
+      : `Переключаюсь на ${att.prov.name} (${att.prov.model}${keyTag})...`;
     renderChat(statusMsg);
 
     try {
-      const reply = await callWithIntraFallback(pid, prov, fullSystem, sliced, state.modelSettings, abortController.signal);
+      const reply = await callWithIntraFallback(att.pid, provCopy, fullSystem, sliced, state.modelSettings, abortController.signal);
 
-      if (i > 0) {
+      // Фиксируем успешный ключ и провайдер, если пришлось переключиться
+      const switchedProvider = att.pid !== startPid;
+      const switchedKey = att.pid === startPid && att.keyIndex !== startKeyIdx;
+
+      state.providers[att.pid].activeKeyIndex = att.keyIndex;
+      if (switchedProvider) {
+        state.activeProvider = att.pid;
+        document.getElementById('quick-provider').value = att.pid;
+      }
+
+      if (switchedProvider || switchedKey) {
+        const where = `${att.prov.name}${att.keyLabel ? ' (' + att.keyLabel + ')' : ''}`;
         s.messages.push({
           role: 'system_note',
-          content: `⚡ Лимит предыдущего API исчерпан — автоматически переключено на ${prov.name} (${prov.model}).`
+          content: `⚡ Лимит предыдущего ключа/API — автоматически переключено на ${where} · ${reply.usedModel}.`
         });
-        state.activeProvider = pid;
-        document.getElementById('quick-provider').value = pid;
-        updateApiDot();
       }
 
       s.messages.push({
         id: Date.now(),
         role: 'assistant',
         content: reply.text,
-        providerName: `${prov.name} · ${reply.usedModel}`
+        providerName: `${att.prov.name} · ${reply.usedModel}${keyTag}`
       });
       s.updatedAt = Date.now();
       saveState();
@@ -2112,18 +2354,17 @@ async function runMainGeneration() {
         renderChat();
         return;
       }
-      lastError = `${prov.name}: ${err.message}`;
-      const isLimit = err.status === 429 || err.status === 402 || err.status === 502 || err.status === 503 || /quota|rate|limit|exhausted|credit|overloaded/i.test(err.message);
-      if (!(state.modelSettings.autoFallback && isLimit && i < candidates.length - 1)) {
+      lastError = `${att.prov.name}${keyTag}: ${err.message}`;
+      if (!(state.modelSettings.autoFallback && isSwitchableError(err) && i < attempts.length - 1)) {
         break;
       }
-      updateThinkingLabel(`Лимит у ${prov.name}, ищу запасной API...`);
+      updateThinkingLabel(`Лимит/ошибка на ${att.prov.name}${keyTag}, пробую следующий ключ...`);
     }
   }
 
   s.messages.push({
     role: 'system_note',
-    content: `❌ Ошибка: ${lastError}. Проверь ключ или переключи API сверху.`
+    content: `❌ Ошибка: ${lastError}. Проверь ключи или переключи API сверху.`
   });
   saveState();
   setBusyUI(false);
@@ -2135,7 +2376,6 @@ async function callWithIntraFallback(pid, prov, fullSystem, sliced, settings, si
     const text = await callAPI(pid, prov, fullSystem, sliced, settings, signal);
     return { text, usedModel: prov.model };
   } catch (err) {
-    // Если выбранная модель OpenRouter перегружена (429/404), пробуем авто-роутер openrouter/free
     if (pid === 'openrouter' && prov.model !== 'openrouter/free' && settings.autoFallback && (err.status === 429 || err.status === 404 || err.status === 503)) {
       updateThinkingLabel(`Пулы ${prov.model} заняты, пробую openrouter/free...`);
       const backupProv = { ...prov, model: 'openrouter/free' };
@@ -2152,9 +2392,8 @@ async function generateChoicesNow() {
   const cleanMsgs = s.messages.filter(m => m.role === 'user' || m.role === 'assistant');
   if (!cleanMsgs.length || isGenerating || isChoicesLoading) return;
 
-  const pid = state.activeProvider;
-  const prov = state.providers[pid];
-  if (pid !== 'custom' && !prov.key) return;
+  const attempts = buildCandidateAttempts();
+  if (!attempts.length) return;
 
   isChoicesLoading = true;
   renderChoicesBar();
@@ -2176,7 +2415,16 @@ async function generateChoicesNow() {
   };
 
   try {
-    const raw = await callAPI(pid, prov, choiceSystem, lastScene, lightSettings, null);
+    let raw = '';
+    for (let i = 0; i < Math.min(attempts.length, 4); i++) {
+      const att = attempts[i];
+      try {
+        raw = await callAPI(att.pid, { ...att.prov, key: att.key }, choiceSystem, lastScene, lightSettings, null);
+        break;
+      } catch (e) {
+        if (!isSwitchableError(e) || i === attempts.length - 1) throw e;
+      }
+    }
     currentChoices = parseChoicesArray(raw);
   } catch (e) {
     currentChoices = [];
@@ -2232,7 +2480,6 @@ async function callAPI(pid, prov, systemText, messagesList, settings, signal) {
       maxOutputTokens: settings.maxTokens
     };
 
-    // Thinking Level для Gemini 4 (Hydrogen) и Gemini 3.x (кроме lite/2.5)
     const mLow = prov.model.toLowerCase();
     const supportsThinkingLevel = (mLow.includes('gemini-4') || mLow.includes('gemini-3.8') || mLow.includes('gemini-3.6')) && !mLow.includes('lite');
     if (supportsThinkingLevel && settings.geminiThinking && settings.geminiThinking !== 'default') {
@@ -2266,7 +2513,6 @@ async function callAPI(pid, prov, systemText, messagesList, settings, signal) {
 
     const cand = data.candidates?.[0];
     const parts = cand?.content?.parts || [];
-    // Фильтруем скрытые размышления (thought: true), оставляя только художественный текст
     const text = parts.filter(p => !p.thought).map(p => p.text || '').join('');
     if (!text) {
       if (cand?.finishReason === 'MAX_TOKENS') {
@@ -2277,7 +2523,6 @@ async function callAPI(pid, prov, systemText, messagesList, settings, signal) {
     return text.trim();
   }
 
-  // OpenAI-совместимые (OpenRouter, Groq, Custom)
   const endpoint = pid === 'groq'
     ? 'https://api.groq.com/openai/v1/chat/completions'
     : pid === 'openrouter'
